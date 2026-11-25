@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050b16">
+
+  <title>ALCATECH GAMES — Seu universo gamer</title>
+  <meta name="description"
+    content="Descubra jogos independentes, aventuras, terror e puzzles no ALCATECH GAMES.">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Configuração do Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            space: "#080b14",
+            panel: "#101625",
+            neon: "#00e5ff",
+            cyan: "#38bdf8"
+          },
+          fontFamily: {
+            sans: ["Inter", "Arial", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Vue 3 -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+
+  <!-- Fonte -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: #080b14;
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(0,229,255,.12), transparent 48%),
+        linear-gradient(30deg, transparent 48%, rgba(0,229,255,.045) 49%, rgba(0,229,255,.045) 51%, transparent 52%),
+        linear-gradient(150deg, transparent 48%, rgba(56,189,248,.035) 49%, rgba(56,189,248,.035) 51%, transparent 52%),
+        linear-gradient(rgba(8, 11, 20, 0.94), rgba(8, 11, 20, 0.97));
+      background-size: auto, 54px 94px, 54px 94px, auto;
+      background-position: center;
+      background-attachment: fixed;
+      color: #f8fafc;
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    ::selection {
+      background: #00e5ff;
+      color: #080b14;
+    }
+
+    .glass {
+      background: rgba(16, 22, 37, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 225, 255, 0.15);
+    }
+
+    .hero-bg {
+      background:
+        radial-gradient(ellipse at 75% 25%, rgba(0,225,255,.18), transparent 40%),
+        radial-gradient(ellipse at 15% 75%, rgba(56,189,248,.1), transparent 38%),
+        transparent;
+    }
+
+    .game-card {
+      transition: transform .25s ease, border-color .25s ease,
+                  box-shadow .25s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0,225,255,.65);
+      box-shadow: 0 18px 45px rgba(0,225,255,.15);
+    }
+
+    .game-art {
+      transition: transform .4s ease;
+    }
+
+    .game-card:hover .game-art {
+      transform: scale(1.06);
+    }
+
+    .featured-store {
+      max-width: 80rem;
+      margin: 0 auto;
+      padding: 0 1.25rem 4.5rem;
+    }
+
+    .featured-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, .85fr);
+      gap: 1.75rem;
+      align-items: stretch;
+      animation: featured-arrive .45s ease both;
+    }
+
+    .featured-artwork {
+      position: relative;
+      min-width: 0;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid rgba(0, 229, 255, .28);
+      border-radius: 1rem;
+      background: #101625;
+      box-shadow: 0 22px 65px rgba(0, 0, 0, .35);
+    }
+
+    .featured-artwork::after {
+      position: absolute;
+      inset: 35% 0 0;
+      content: "";
+      pointer-events: none;
+      background: linear-gradient(0deg, rgba(3, 7, 18, .88), transparent);
+    }
+
+    .featured-artwork img,
+    .featured-fallback {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .featured-artwork img {
+      z-index: 1;
+      object-fit: cover;
+      transition: transform .65s ease;
+    }
+
+    .featured-artwork:hover img { transform: scale(1.035); }
+
+    .featured-arrow {
+      position: absolute;
+      z-index: 4;
+      top: 50%;
+      display: grid;
+      width: 2.75rem;
+      height: 2.75rem;
+      place-items: center;
+      transform: translateY(-50%);
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 999px;
+      background: rgba(3,7,18,.72);
+      color: white;
+      font-size: 1.7rem;
+      line-height: 1;
+      transition: background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+
+    .featured-arrow:hover {
+      transform: translateY(-50%) scale(1.06);
+      border-color: rgba(0,229,255,.7);
+      background: rgba(8,47,73,.9);
+    }
+
+    .featured-arrow.previous { left: .85rem; }
+    .featured-arrow.next { right: .85rem; }
+
+    .featured-fallback {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .featured-fallback::before,
+    .featured-fallback::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+    }
+
+    .featured-fallback::before {
+      opacity: .18;
+      background-image: linear-gradient(rgba(255,255,255,.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.16) 1px, transparent 1px);
+      background-size: 36px 36px;
+      transform: perspective(350px) rotateX(12deg) scale(1.15);
+    }
+
+    .featured-fallback::after {
+      background: radial-gradient(ellipse at center, transparent 5%, rgba(3,7,18,.2) 85%);
+    }
+
+    .featured-fallback span {
+      position: relative;
+      z-index: 1;
+      font-size: 8rem;
+      filter: drop-shadow(0 10px 24px rgba(0,0,0,.45));
+    }
+
+    .featured-label {
+      position: absolute;
+      z-index: 2;
+      top: 1rem;
+      left: 1rem;
+      border: 1px solid rgba(0, 229, 255, .4);
+      border-radius: 999px;
+      background: rgba(3, 7, 18, .72);
+      padding: .5rem .75rem;
+      color: #a5f3fc;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+    }
+
+    .featured-art-title {
+      position: absolute;
+      z-index: 2;
+      right: 1.5rem;
+      bottom: 1.35rem;
+      left: 1.5rem;
+      overflow: hidden;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 900;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .featured-information {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      justify-content: center;
+      padding: .75rem 0 .75rem 1.5rem;
+      border-left: 1px solid rgba(255,255,255,.1);
+    }
+
+    .featured-information h2 {
+      margin: .7rem 0 0;
+      color: white;
+      font-size: 2.15rem;
+      font-weight: 900;
+      line-height: 1.12;
+      overflow-wrap: anywhere;
+    }
+
+    .featured-information > p {
+      margin: 1rem 0 0;
+      color: #cbd5e1;
+      line-height: 1.7;
+    }
+
+    .featured-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .85rem 1rem;
+      margin-top: 1.25rem;
+      color: #e2e8f0;
+      font-size: .85rem;
+    }
+
+    .featured-meta span { color: #94a3b8; }
+
+    .featured-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      margin-top: 1.5rem;
+    }
+
+    .featured-actions button {
+      min-height: 3rem;
+      border-radius: .75rem;
+      padding: .75rem 1.1rem;
+      font-weight: 800;
+      transition: transform .2s ease, filter .2s ease, background .2s ease;
+    }
+
+    .featured-actions button:hover { transform: translateY(-2px); }
+
+    .featured-selector {
+      display: flex;
+      gap: .85rem;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      padding: 1.25rem .15rem .75rem;
+      scrollbar-color: rgba(0,229,255,.45) rgba(255,255,255,.06);
+      scrollbar-width: thin;
+    }
+
+    .featured-option {
+      flex: 0 0 190px;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: .8rem;
+      background: rgba(16,22,37,.85);
+      color: white;
+      text-align: left;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .featured-option:hover { transform: translateY(-3px); border-color: rgba(0,229,255,.55); }
+
+    .featured-option.active {
+      border-color: #00e5ff;
+      box-shadow: 0 0 0 1px rgba(0,229,255,.35), 0 0 22px rgba(0,229,255,.14);
+    }
+
+    .featured-option-art {
+      display: grid;
+      aspect-ratio: 16 / 9;
+      place-items: center;
+      overflow: hidden;
+      font-size: 2.5rem;
+    }
+
+    .featured-option-art img { width: 100%; height: 100%; object-fit: cover; }
+
+    .featured-option-copy { display: block; padding: .65rem .75rem .75rem; }
+    .featured-option-title { display: block; overflow: hidden; font-size: .8rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .featured-option-category { display: block; margin-top: .25rem; color: #94a3b8; font-size: .7rem; }
+
+    .featured-carousel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding-top: .5rem;
+    }
+
+    .featured-indicators { display: flex; align-items: center; gap: .55rem; }
+
+    .featured-indicator {
+      width: .6rem;
+      height: .6rem;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(148,163,184,.45);
+      transition: width .2s ease, background .2s ease, box-shadow .2s ease;
+    }
+
+    .featured-indicator.active {
+      width: 1.55rem;
+      background: #00e5ff;
+      box-shadow: 0 0 12px rgba(0,229,255,.55);
+    }
+
+    @keyframes featured-arrive {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 760px) {
+      .featured-store { padding-right: 1rem; padding-left: 1rem; }
+      .featured-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+      .featured-information { padding: 1rem 0 0; border-top: 1px solid rgba(255,255,255,.1); border-left: 0; }
+      .featured-information h2 { font-size: 1.8rem; }
+      .featured-option { flex-basis: 165px; }
+      .featured-carousel-footer { align-items: flex-start; }
+      .featured-arrow { width: 2.5rem; height: 2.5rem; }
+      .featured-arrow.previous { left: .55rem; }
+      .featured-arrow.next { right: .55rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .featured-layout { animation: none; }
+      .featured-artwork img,
+      .featured-arrow,
+      .featured-option,
+      .featured-indicator,
+      .featured-actions button { transition: none; }
+    }
+
+    .neon-text {
+      background: linear-gradient(90deg, #a5f3fc, #00e5ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .neon-button {
+      background: linear-gradient(100deg, #0891b2, #00e5ff);
+      color: #080b14;
+      font-weight: 800;
+      transition: filter .2s ease, transform .2s ease;
+    }
+
+    .neon-button:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+
+    .modal-backdrop {
+      background: rgba(0,0,0,.78);
+      backdrop-filter: blur(8px);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 2px solid #00e5ff;
+      outline-offset: 3px;
+    }
+
+    [v-cloak] { display: none; }
+
+    #startup-status {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #startup-status[hidden] { display: none; }
+
+    #startup-status > div {
+      max-width: 32rem;
+      padding: 2rem;
+      border: 1px solid rgba(0, 225, 255, 0.2);
+      border-radius: 1rem;
+      background: rgba(16, 22, 37, 0.88);
+    }
+
+    #startup-status h1 { margin: 0; font-size: 1.5rem; }
+    #startup-status p { color: #cbd5e1; line-height: 1.6; }
+    #startup-status button {
+      padding: 0.75rem 1rem;
+      border: 0;
+      border-radius: 0.75rem;
+      background: #00e5ff;
+      color: #080b14;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+<div id="startup-status" role="status" aria-live="polite">
+  <div>
+    <h1>Iniciando ALCATECH GAMES...</h1>
+    <p>Se esta mensagem não desaparecer, verifique sua conexão e recarregue a página.</p>
+    <button type="button" onclick="window.location.reload()">Recarregar</button>
+  </div>
+</div>
+
+<div id="app" v-cloak>
+
+  <!-- ================= HEADER ================= -->
+  <header class="sticky top-0 z-40 glass">
+    <nav class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-5">
+
+      <a href="#" class="flex items-center gap-2 sm:gap-3 shrink-0"
+         aria-label="Alcatech Games, página inicial">
+        <!-- Logo oficial Alcatech Games -->
+        <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl overflow-hidden border border-cyan-300/50 shadow-lg shadow-cyan-500/25 shrink-0 bg-black">
+          <img src="assets/alcatech-logo.jpeg" alt="Logo Alcatech Games: lobo gamer neon" class="w-full h-full object-cover">
+        </div>
+
+        <div>
+          <div class="font-black tracking-wider text-base sm:text-xl">
+            ALCA<span class="text-cyan-300">TECH</span> <span class="text-white">GAMES</span>
+          </div>
+          <div class="text-[9px] sm:text-[10px] tracking-[.12em] sm:tracking-[.25em] text-gray-400">
+            SUA ALCATEIA GAMER
+          </div>
+        </div>
+      </a>
+
+      <div class="hidden md:flex items-center gap-7 text-sm text-gray-300">
+        <a href="#inicio" class="hover:text-cyan-200 transition">Início</a>
+        <a href="#jogos" class="hover:text-cyan-200 transition">Jogos</a>
+        <a href="#categorias" class="hover:text-cyan-200 transition">Categorias</a>
+        <a href="#sobre" class="hover:text-cyan-200 transition">Sobre</a>
+      </div>
+
+      <a href="#jogos"
+        class="neon-button rounded-xl px-3 sm:px-4 py-2.5 font-bold text-xs sm:text-sm shrink-0">
+        Explorar jogos
+      </a>
+    </nav>
+  </header>
+
+
+  <!-- ================= HERO ================= -->
+  <main>
+    <section id="inicio" class="hero-bg relative overflow-hidden">
+      <div class="max-w-7xl mx-auto px-5 lg:px-8 pt-20 lg:pt-24 pb-12">
+
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full border
+                      border-cyan-300/30 bg-cyan-300/10 px-4 py-2
+                      text-xs font-bold text-cyan-200 mb-7">
+            <span class="w-2 h-2 bg-cyan-300 rounded-full animate-pulse"></span>
+            SEU PRÓXIMO JOGO ESTÁ AQUI
+          </div>
+
+          <h1 class="text-5xl sm:text-6xl lg:text-7xl font-black
+                     leading-[1.08] tracking-tight">
+            ENTRE NO
+            <span class="neon-text">JOGO.</span>
+            <br>
+            VIVA A
+            <span class="neon-text">AVENTURA.</span>
+          </h1>
+
+          <p class="mt-7 text-gray-300 text-base sm:text-lg
+                    leading-8 max-w-xl">
+            Explore mundos, enfrente desafios e descubra jogos
+            independentes criados para quem ama jogar.
+            Sua próxima aventura começa aqui.
+          </p>
+
+          <div class="flex flex-wrap gap-4 mt-9">
+            <a href="#jogos"
+               class="neon-button rounded-xl px-7 py-4">
+              🎮 Explorar catálogo
+            </a>
+
+            <a href="#sobre"
+               class="rounded-xl border border-white/15 px-7 py-4
+                      font-bold hover:bg-white/5 transition">
+              Conheça o projeto
+            </a>
+          </div>
+
+          <div class="flex gap-8 mt-12 pt-7 border-t border-white/10">
+            <div>
+              <div class="text-2xl font-black text-cyan-300">{{ games.length }}</div>
+              <div class="text-xs text-gray-400 mt-1">Jogos cadastrados</div>
+            </div>
+
+            <div>
+              <div class="text-2xl font-black text-cyan-300">100%</div>
+              <div class="text-xs text-gray-400 mt-1">Foco em diversão</div>
+            </div>
+
+            <div>
+              <div class="text-2xl font-black text-cyan-300">PC</div>
+              <div class="text-xs text-gray-400 mt-1">Plataforma inicial</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <section class="featured-store" aria-label="Carrossel de jogos em destaque"
+        @mouseenter="pauseFeaturedAutoplay" @mouseleave="resumeFeaturedAutoplay">
+        <div class="featured-layout" :key="currentFeaturedGame.id" aria-live="polite">
+          <div class="featured-artwork" :style="{ background: currentFeaturedGame.gradient }">
+            <div v-if="!currentFeaturedGame.cover || featuredImageFailed"
+              class="featured-fallback" :style="{ background: currentFeaturedGame.gradient }" aria-hidden="true">
+              <span>{{ currentFeaturedGame.emoji }}</span>
+            </div>
+            <img v-else :src="currentFeaturedGame.cover" :alt="'Capa de ' + currentFeaturedGame.title"
+              @error="featuredImageFailed = true">
+            <span class="featured-label">JOGO EM DESTAQUE</span>
+            <div class="featured-art-title">{{ currentFeaturedGame.title }}</div>
+
+            <button type="button" class="featured-arrow previous" @click="previousFeatured()"
+              aria-label="Jogo em destaque anterior">‹</button>
+            <button type="button" class="featured-arrow next" @click="nextFeatured()"
+              aria-label="Próximo jogo em destaque">›</button>
+          </div>
+
+          <div class="featured-information">
+            <span class="text-xs font-bold tracking-[.2em] text-cyan-300">
+              {{ currentFeaturedGame.category.toLocaleUpperCase("pt-BR") }}
+            </span>
+            <h2>{{ currentFeaturedGame.title }}</h2>
+            <p>{{ currentFeaturedGame.description }}</p>
+
+            <div class="featured-meta">
+              <div><span class="block text-xs">DESENVOLVEDOR</span>{{ currentFeaturedGame.developer }}</div>
+              <div><span class="block text-xs">STATUS</span>{{ currentFeaturedGame.playUrl ? "Disponível" : "Em desenvolvimento" }}</div>
+              <div><span class="block text-xs">PLATAFORMA</span>{{ currentFeaturedGame.platform }}</div>
+              <div v-if="currentFeaturedGame.technology"><span class="block text-xs">TECNOLOGIA</span>{{ currentFeaturedGame.technology }}</div>
+            </div>
+
+            <div class="featured-actions">
+              <button @click="playGame(currentFeaturedGame)" class="neon-button">
+                ▶ JOGAR AGORA
+              </button>
+              <button @click="openGame(currentFeaturedGame)"
+                class="border border-white/15 bg-white/5 text-white hover:bg-white/10">
+                VER DETALHES
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="featured-selector" role="group" aria-label="Selecionar jogo em destaque">
+          <button v-for="(game, index) in featuredGames" :key="game.id" type="button"
+            @click="selectFeatured(index)"
+            class="featured-option"
+            :class="{ active: currentFeaturedGame.id === game.id }"
+            :aria-pressed="currentFeaturedGame.id === game.id"
+            :aria-label="'Destacar ' + game.title">
+            <span class="featured-option-art" :class="{ 'image-error': featuredCoverErrors.includes(game.id) }"
+              :data-fallback="game.emoji" :style="{ background: game.gradient }" aria-hidden="true">
+              <img v-if="game.cover && !featuredCoverErrors.includes(game.id)" :src="game.cover" alt=""
+                @error="markFeaturedCoverError(game.id)">
+              <template v-else>{{ game.emoji }}</template>
+            </span>
+            <span class="featured-option-copy">
+              <span class="featured-option-title">{{ game.title }}</span>
+              <span class="featured-option-category">{{ game.category }}</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="featured-carousel-footer">
+          <div class="featured-indicators" role="group" aria-label="Posição no carrossel">
+            <button v-for="(game, index) in featuredGames" :key="game.id" type="button"
+              class="featured-indicator" :class="{ active: currentFeaturedGame.id === game.id }"
+              @click="selectFeatured(index)" :aria-label="'Ir para ' + game.title"
+              :aria-pressed="currentFeaturedGame.id === game.id"></button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+
+    <!-- ================= CATÁLOGO ================= -->
+    <section id="jogos" class="max-w-7xl mx-auto px-5 lg:px-8 py-20">
+
+      <div class="flex flex-col lg:flex-row lg:items-end
+                  justify-between gap-7 mb-10">
+        <div>
+          <div class="text-xs font-bold tracking-[.3em] text-cyan-300 mb-3">
+            DESCUBRA SEU PRÓXIMO DESAFIO
+          </div>
+
+          <h2 class="text-3xl sm:text-4xl font-black">
+            Biblioteca de <span class="neon-text">jogos</span>
+          </h2>
+
+          <p class="text-gray-400 mt-3">
+            Encontre uma aventura que combine com você.
+          </p>
+        </div>
+
+        <!-- Pesquisa -->
+        <div class="relative w-full lg:max-w-sm">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2">🔎</span>
+
+          <input v-model="search"
+            type="search"
+            placeholder="Pesquisar jogos..."
+            aria-label="Pesquisar jogos"
+            class="w-full rounded-xl bg-panel border border-white/10
+                   py-4 pl-12 pr-4 text-sm outline-none
+                   focus:border-cyan-300 transition">
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div id="categorias"
+           class="flex gap-3 overflow-x-auto pb-3 mb-9">
+        <button v-for="category in categories"
+          :key="category"
+          @click="activeCategory = category"
+          class="shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold
+                 border transition"
+          :class="activeCategory === category
+            ? 'bg-cyan-600 border-cyan-400 text-gray-950 font-bold'
+            : 'bg-panel border-white/10 text-gray-400 hover:text-white hover:border-white/30'">
+          {{ category }}
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between mb-6">
+        <p class="text-sm text-gray-400">
+          {{ filteredGames.length }}
+          {{ filteredGames.length === 1 ? 'jogo encontrado' : 'jogos encontrados' }}
+        </p>
+
+        <label class="text-sm text-gray-400 flex items-center gap-2">
+          Ordenar:
+          <select v-model="sortBy"
+            class="bg-panel border border-white/10 rounded-lg px-3 py-2 text-white outline-none focus:border-cyan-300">
+            <option value="featured">Destaques</option>
+            <option value="name">Nome A–Z</option>
+            <option value="newest">Mais recentes</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Cards -->
+      <div v-if="filteredGames.length"
+           class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+
+        <article v-for="game in filteredGames"
+          :key="game.id"
+          class="game-card rounded-2xl overflow-hidden bg-panel
+                 border border-white/10">
+
+          <button @click="openGame(game)"
+            class="block w-full text-left"
+            :aria-label="'Ver detalhes de ' + game.title">
+
+            <div class="relative h-52 overflow-hidden flex items-center justify-center"
+              :style="{background: game.gradient}">
+
+              <div class="absolute inset-0 opacity-20"
+                style="background-image:radial-gradient(white 1px,transparent 1px);background-size:22px 22px;">
+              </div>
+
+              <div v-if="game.cover" class="game-art absolute inset-0">
+                <img :src="game.cover" :alt="'Capa de ' + game.title"
+                  class="w-full h-full object-cover">
+              </div>
+              <div v-else class="game-art relative text-7xl"
+                   style="filter:drop-shadow(0 8px 22px rgba(0,0,0,.4))">
+                {{ game.emoji }}
+              </div>
+
+              <span class="absolute top-4 left-4 bg-black/50 backdrop-blur
+                           rounded-lg px-3 py-1.5 text-xs font-bold text-gray-200">
+                {{ game.category }}
+              </span>
+
+              <span v-if="game.badge"
+                class="absolute top-4 right-4 bg-cyan-300 text-gray-950
+                       rounded-lg px-2.5 py-1 text-[10px] font-black">
+                {{ game.badge }}
+              </span>
+
+              <div class="absolute bottom-0 inset-x-0 h-16
+                          bg-gradient-to-t from-black/40 to-transparent"></div>
+            </div>
+
+            <div class="p-5">
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="text-lg font-bold text-white">{{ game.title }}</h3>
+                <span class="text-xs text-gray-500 shrink-0">{{ game.version }}</span>
+              </div>
+
+              <p class="text-sm text-gray-400 mt-2 leading-6 h-12 overflow-hidden">
+                {{ game.description }}
+              </p>
+
+              <div class="flex flex-wrap gap-2 mt-4">
+                <span v-for="tag in game.tags" :key="tag"
+                  class="text-[11px] text-gray-300 bg-white/5
+                         border border-white/5 rounded-md px-2 py-1">
+                  {{ tag }}
+                </span>
+              </div>
+            </div>
+          </button>
+
+          <div class="px-5 pb-5 flex gap-3">
+            <button @click="openGame(game)"
+              class="flex-1 rounded-lg py-3 text-sm font-bold
+                     bg-white/5 hover:bg-white/10 transition">
+              Detalhes
+            </button>
+
+            <button @click="playGame(game)"
+              class="flex-1 rounded-lg py-3 text-sm font-bold neon-button">
+              ▶ Jogar
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Nenhum resultado -->
+      <div v-else class="text-center py-20 rounded-2xl
+                         border border-dashed border-white/15 bg-panel/50">
+        <div class="text-5xl mb-4">🕹️</div>
+        <h3 class="text-xl font-bold">Nenhum jogo encontrado</h3>
+        <p class="text-gray-400 mt-2">Tente outra pesquisa ou categoria.</p>
+        <button @click="search = ''; activeCategory = 'Todos'"
+          class="mt-5 text-cyan-300 hover:text-cyan-200 font-semibold">
+          Limpar filtros
+        </button>
+      </div>
+
+    </section>
+
+
+    <!-- ================= BANNER ================= -->
+    <section class="max-w-7xl mx-auto px-5 lg:px-8 pb-20">
+      <div class="relative overflow-hidden rounded-3xl border border-cyan-400/25
+                  bg-gradient-to-r from-zinc-950 via-slate-900 to-cyan-950 p-8 sm:p-12 shadow-2xl">
+
+        <div class="absolute -right-10 -top-16 text-[200px] opacity-10">🎮</div>
+
+        <div class="relative max-w-2xl">
+          <div class="text-xs tracking-[.3em] font-bold text-cyan-300 mb-4">
+            PARA QUEM AMA CRIAR
+          </div>
+
+          <h2 class="text-3xl sm:text-4xl font-black text-white">
+            Sua próxima aventura começa com a alcateia.
+          </h2>
+
+          <p class="text-gray-300 leading-7 mt-4">
+            A Alcatech Games é o espaço para descobrir jogos e dar vida
+            a novos projetos independentes.
+          </p>
+
+          <a href="#sobre"
+            class="inline-block mt-7 bg-white text-gray-950
+                   rounded-xl px-6 py-3 font-bold hover:bg-cyan-100 transition shadow-lg">
+            Saiba mais sobre nós →
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ================= SOBRE ================= -->
+  <section id="sobre" class="border-t border-white/10 bg-[#080b14]/90 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 py-16
+                grid md:grid-cols-3 gap-10">
+
+      <div class="md:col-span-2">
+        <h2 class="text-2xl font-black text-white">
+          Sobre o <span class="neon-text">ALCATECH GAMES</span>
+        </h2>
+
+        <p class="text-gray-400 mt-4 leading-8 max-w-2xl">
+          Um portal dedicado a jogos independentes. Aqui você poderá
+          apresentar seus projetos, compartilhar novidades e disponibilizar
+          versões para download de seus jogos.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="font-bold mb-4 text-white">Navegação</h3>
+        <div class="flex flex-col gap-3 text-sm text-gray-400">
+          <a href="#inicio" class="hover:text-cyan-200 transition">Início</a>
+          <a href="#jogos" class="hover:text-cyan-200 transition">Biblioteca de jogos</a>
+          <a href="#categorias" class="hover:text-cyan-200 transition">Categorias</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="border-t border-white/10 bg-[#080b14]">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 py-7
+                flex flex-col sm:flex-row justify-between gap-4
+                text-sm text-gray-500">
+      <p>© {{ currentYear }} ALCATECH GAMES. Todos os direitos reservados.</p>
+      <p>Na alcateia, cada jogo é uma nova aventura. 🐺🎮</p>
+    </div>
+  </footer>
+
+
+  <!-- ================= MODAL DE DETALHES ================= -->
+  <div v-if="selectedGame"
+       @click.self="selectedGame = null"
+       @keydown.esc="selectedGame = null"
+       class="modal-backdrop fixed inset-0 z-50 p-4
+              flex items-center justify-center overflow-y-auto"
+       role="dialog"
+       aria-modal="true"
+       :aria-label="'Detalhes de ' + selectedGame.title">
+
+    <div class="w-full max-w-2xl max-h-[90vh] rounded-3xl overflow-hidden overflow-y-auto
+                bg-[#101625] border border-cyan-400/30 shadow-2xl my-auto">
+
+      <div class="relative min-h-56 flex items-center justify-center"
+           :style="{background: selectedGame.gradient}">
+
+        <img v-if="selectedGame.cover" :src="selectedGame.cover"
+          :alt="'Capa de ' + selectedGame.title"
+          class="absolute inset-0 w-full h-full object-cover">
+        <div v-else class="text-8xl"
+             style="filter:drop-shadow(0 0 30px rgba(255,255,255,.2))">
+          {{ selectedGame.emoji }}
+        </div>
+
+        <button @click="selectedGame = null"
+          class="absolute top-4 right-4 w-10 h-10 rounded-full
+                 bg-black/50 hover:bg-black/80 text-xl text-white flex items-center justify-center transition"
+          aria-label="Fechar detalhes">
+          ×
+        </button>
+
+        <span class="absolute bottom-4 left-5 bg-black/60
+                     rounded-lg px-3 py-1 text-xs font-bold text-gray-200">
+          {{ selectedGame.category }}
+        </span>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <h2 class="text-3xl font-black text-white">{{ selectedGame.title }}</h2>
+          <span class="text-sm text-gray-400">{{ selectedGame.version }}</span>
+        </div>
+
+        <p class="text-gray-300 leading-7 mt-4">
+          {{ selectedGame.longDescription }}
+        </p>
+
+        <div class="mt-6">
+          <h3 class="font-bold mb-3 text-white">Informações do jogo</h3>
+
+          <div class="grid sm:grid-cols-2 gap-3 text-sm">
+            <div class="bg-white/5 rounded-xl p-4 border border-white/5">
+              <div class="text-gray-500 mb-1">Gênero</div>
+              <div class="text-gray-200">{{ selectedGame.category }}</div>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-4 border border-white/5">
+              <div class="text-gray-500 mb-1">Plataforma</div>
+              <div class="text-gray-200">{{ selectedGame.platform }}</div>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-4 border border-white/5">
+              <div class="text-gray-500 mb-1">Desenvolvedor</div>
+              <div class="text-gray-200">{{ selectedGame.developer }}</div>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-4 border border-white/5">
+              <div class="text-gray-500 mb-1">Versão</div>
+              <div class="text-gray-200">{{ selectedGame.version }}</div>
+            </div>
+          </div>
+        </div>
+
+        <section class="mt-8 border-t border-white/10 pt-6" aria-labelledby="reviews-title">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h3 id="reviews-title" class="text-xl font-bold text-white">Avaliações</h3>
+              <p class="text-sm text-gray-400 mt-1">
+                <span class="text-cyan-300 font-bold">
+                  {{ reviews.length ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1) : "—" }} ★
+                </span>
+                · {{ reviews.length }} {{ reviews.length === 1 ? "avaliação" : "avaliações" }}
+              </p>
+            </div>
+            <span class="text-xs text-gray-500">Sem conta</span>
+          </div>
+
+          <form @submit.prevent="submitReview" class="mt-5 space-y-3">
+            <label class="block text-sm font-semibold text-gray-200">Sua nota</label>
+            <div class="flex gap-2" role="group" aria-label="Escolha uma nota de 1 a 5">
+              <button v-for="star in 5" :key="star" type="button"
+                @click="reviewForm.rating = star"
+                :aria-label="star + (star === 1 ? ' estrela' : ' estrelas')"
+                :aria-pressed="reviewForm.rating === star"
+                class="text-3xl transition"
+                :class="star <= reviewForm.rating ? 'text-yellow-300' : 'text-gray-600 hover:text-yellow-200'">
+                ★
+              </button>
+            </div>
+
+            <label class="block text-sm font-semibold text-gray-200" for="review-author">
+              Apelido <span class="text-gray-500 font-normal">(opcional)</span>
+            </label>
+            <input id="review-author" v-model="reviewForm.authorName"
+              type="text" maxlength="30" placeholder="Visitante"
+              class="w-full rounded-xl bg-[#080b14] border border-white/10 px-4 py-3 text-white outline-none focus:border-cyan-300">
+
+            <label class="block text-sm font-semibold text-gray-200" for="review-comment">
+              Comentário <span class="text-gray-500 font-normal">(opcional, até 500 caracteres)</span>
+            </label>
+            <textarea id="review-comment" v-model="reviewForm.comment"
+              maxlength="500" rows="3" placeholder="Conte o que achou do jogo..."
+              class="w-full resize-y rounded-xl bg-[#080b14] border border-white/10 px-4 py-3 text-white outline-none focus:border-cyan-300"></textarea>
+
+            <button type="submit" :disabled="reviewSubmitting || !reviewForm.rating"
+              class="rounded-xl neon-button px-5 py-3 disabled:opacity-50 disabled:cursor-not-allowed">
+              {{ reviewSubmitting ? "Enviando..." : "Enviar avaliação" }}
+            </button>
+          </form>
+
+          <p v-if="reviewError" role="alert" class="mt-3 text-sm text-red-300">
+            {{ reviewError }}
+          </p>
+          <p v-if="reviewSuccess" role="status" class="mt-3 text-sm text-emerald-300">
+            {{ reviewSuccess }}
+          </p>
+
+          <div class="mt-6">
+            <p v-if="reviewLoading" class="text-sm text-gray-400">Carregando avaliações...</p>
+            <p v-else-if="!reviewError && !reviews.length" class="text-sm text-gray-400">
+              Ainda não há avaliações. Seja o primeiro!
+            </p>
+            <ul v-else-if="reviews.length" class="space-y-3">
+              <li v-for="review in reviews" :key="review.id"
+                class="rounded-xl bg-white/5 border border-white/5 p-4">
+                <div class="flex flex-wrap justify-between gap-2">
+                  <span class="font-semibold text-white">{{ review.author_name }}</span>
+                  <span class="text-yellow-300" :aria-label="review.rating + ' de 5 estrelas'">
+                    {{ "★".repeat(review.rating) }}{{ "☆".repeat(5 - review.rating) }}
+                  </span>
+                </div>
+                <p v-if="review.comment" class="mt-2 text-sm text-gray-300 whitespace-pre-wrap break-words">
+                  {{ review.comment }}
+                </p>
+                <time class="block mt-2 text-xs text-gray-500" :datetime="review.created_at">
+                  {{ new Date(review.created_at).toLocaleDateString("pt-BR") }}
+                </time>
+              </li>
+            </ul>
+          </div>
+          <p class="text-xs text-gray-500 mt-4">
+            Avaliações são públicas e não exigem conta. Sem login, não é possível garantir uma avaliação por pessoa.
+          </p>
+        </section>
+
+        <div class="flex flex-col sm:flex-row gap-3 mt-7">
+          <button @click="playGame(selectedGame)"
+            class="flex-1 rounded-xl neon-button py-4">
+            ▶ Jogar agora
+          </button>
+
+          <button @click="downloadGame(selectedGame)"
+            class="flex-1 rounded-xl border border-white/15
+                   py-4 font-bold hover:bg-white/5 transition text-white">
+            ↓ Baixar jogo
+          </button>
+        </div>
+
+        <p class="text-xs text-gray-500 mt-4">
+          Os jogos precisam ter um link válido para que o download ou
+          a execução funcione.
+        </p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= MENSAGEM ================= -->
+  <div v-if="notice"
+       role="status"
+       aria-live="polite"
+       class="fixed bottom-5 right-5 z-[60] max-w-sm
+              rounded-xl border border-cyan-400/30
+              bg-[#17172b] px-5 py-4 shadow-2xl">
+    <div class="font-bold text-white">{{ notice.title }}</div>
+    <p class="text-sm text-gray-300 mt-1">{{ notice.message }}</p>
+    <button @click="notice = null"
+      class="text-sm text-cyan-300 mt-3 hover:text-cyan-200 font-semibold">
+      Fechar
+    </button>
+  </div>
+
+</div>
+
+
+<!-- ================= LÓGICA VUE ================= -->
+<script>
+const { createApp } = Vue;
+
+createApp({
+  data() {
+    return {
+      search: "",
+      activeCategory: "Todos",
+      sortBy: "featured",
+      selectedGame: null,
+      currentFeaturedIndex: 3,
+      featuredInterval: null,
+      featuredPaused: false,
+      featuredImageFailed: false,
+      featuredCoverErrors: [],
+      notice: null,
+      currentYear: new Date().getFullYear(),
+      reviews: [],
+      reviewLoading: false,
+      reviewSubmitting: false,
+      reviewError: "",
+      reviewSuccess: "",
+      reviewForm: {
+        rating: 0,
+        authorName: "",
+        comment: ""
+      },
+
+      games: [
+        {
+          id: 1,
+          title: "A Mansão",
+          category: "Escape Room",
+          emoji: "🏰",
+          badge: "DESTAQUE",
+          version: "v1.0.0",
+          platform: "Navegador",
+          developer: "ALCATECH GAMES",
+          description: "Resolva enigmas e encontre uma saída da mansão.",
+          longDescription:
+            "Explore a mansão, encontre pistas e resolva enigmas para descobrir como escapar.",
+          tags: ["Mistério", "Enigmas", "Exploração"],
+          gradient: "linear-gradient(135deg,#082f49,#10172d,#0e7490)",
+          featured: true,
+          releaseOrder: 1,
+          playUrl: "Jogos/Escape.html",
+          downloadUrl: ""
+        },
+        {
+          id: 2,
+          title: "Dolphin Island: Gabryel Adventure",
+          category: "Plataforma",
+          emoji: "🏝️",
+          badge: "DISPONÍVEL",
+          version: "v1.0.0",
+          platform: "Navegador / PC / Celular",
+          developer: "Davi Lanes Lima",
+          description: "Corra por ilhas, pule obstáculos e enfrente inimigos e chefes.",
+          longDescription:
+            "Uma aventura de plataforma com oito fases em diferentes cenários. Pule buracos, derrote inimigos, colete moedas, desbloqueie itens e skins na lojinha e enfrente chefes pelo caminho. Também oferece controles na tela para jogar no celular.",
+          tags: ["Plataforma", "Oito fases", "Chefes", "Loja e skins"],
+          gradient: "linear-gradient(135deg,#075078,#008bb4,#22a533)",
+          featured: false,
+          releaseOrder: 2,
+          playUrl: "Jogos/GabryelAdventure.html",
+          downloadUrl: ""
+        },
+        {
+          id: 3,
+          title: "Duelo de Bruxos",
+          category: "Luta",
+          emoji: "🪄",
+          badge: "DISPONÍVEL",
+          version: "v1.0.0",
+          platform: "Navegador",
+          developer: "ALCATECH GAMES",
+          description: "Escolha seu personagem e participe de um duelo mágico.",
+          longDescription:
+            "Entre em um duelo de bruxos e descubra quem vencerá o confronto.",
+          tags: ["Magia", "Duelo"],
+          gradient: "linear-gradient(135deg,#064e5b,#111827,#155e75)",
+          featured: false,
+          releaseOrder: 3,
+          playUrl: "Jogos/HarryPotter.html",
+          downloadUrl: ""
+        },
+        {
+          id: 4,
+          title: "Pixel Fury",
+          category: "Luta",
+          emoji: "🥊",
+          badge: "DISPONÍVEL",
+          version: "v1.0.0",
+          platform: "Navegador",
+          developer: "ALCATECH GAMES",
+          description: "Um jogo de luta retrô em pixel art para dois jogadores.",
+          longDescription:
+            "Enfrente outro jogador em uma luta 16 bits. Use movimentos, golpes e especiais para vencer.",
+          tags: ["Pixel Art", "Luta", "Dois jogadores"],
+          gradient: "linear-gradient(135deg,#022c22,#171717,#082f49)",
+          featured: false,
+          releaseOrder: 4,
+          playUrl: "Jogos/Pixel%20Fury%20%E2%80%93%20Jogo%20de%20Luta%2016%20bits.html",
+          downloadUrl: ""
+        },
+        {
+          id: 5,
+          title: "Star Wars: Lightsaber Duel - Ultra Edition",
+          category: "Luta",
+          emoji: "⚔️",
+          badge: "ATUALIZADO",
+          version: "v1.0.0",
+          platform: "Navegador",
+          developer: "ALCATECH GAMES",
+          description: "Escolha entre 12 personagens e duele em quatro arenas, contra a IA ou outro jogador.",
+          longDescription:
+            "A edição Ultra atualizada traz 12 personagens, quatro arenas, partidas para dois jogadores, modo contra a IA com níveis de dificuldade e modo de treino. Escolha seu campeão, domine habilidades especiais e lute em duelos de sabres de luz.",
+          tags: ["Star Wars", "Duelo", "12 personagens", "4 arenas", "VS IA", "Treino"],
+          gradient: "linear-gradient(135deg,#164e63,#0c4a6e,#082f49)",
+          featured: false,
+          releaseOrder: 5,
+          playUrl: "Jogos/Star_Wars_Lightsaber_Duel_Atualizado.html",
+          downloadUrl: ""
+        },
+        {
+          id: 6,
+          title: "ZeroVant",
+          category: "Digitação",
+          emoji: "✈️",
+          badge: "NOVO",
+          version: "v1.0.0",
+          platform: "Navegador",
+          developer: "HichiRuz",
+          description: "Digite palavras para pilotar caças e avançar pelas missões.",
+          longDescription:
+            "Entre em uma missão de voo militar, escolha a dificuldade e digite as palavras exibidas para controlar sua velocidade. Avance por oito capítulos, acumule pontos e mantenha a integridade do caça.",
+          tags: ["Digitação", "Aviação", "Missões", "Precisão"],
+          gradient: "linear-gradient(135deg,#1e3a5f,#172554,#0f766e)",
+          cover: "CapaJogos/ZeroVant.jpeg",
+          featured: true,
+          releaseOrder: 6,
+          playUrl: "https://hichi-ui.github.io/ZeroVant/",
+          downloadUrl: ""
+        },
+        {
+          id: 7,
+          title: "Ultimate Football 3D",
+          category: "Esportes",
+          emoji: "⚽",
+          badge: "NOVO",
+          version: "v1.0.0",
+          platform: "Navegador / PC / Celular",
+          developer: "ALCATECH GAMES",
+          description: "Entre em campo e dispute partidas de futebol em 3D.",
+          longDescription:
+            "Assuma o controle em partidas de futebol 3D. Jogue diretamente no navegador, no computador ou no celular.",
+          tags: ["Futebol", "3D", "Esportes"],
+          gradient: "linear-gradient(135deg,#14532d,#166534,#0f172a)",
+          featured: false,
+          releaseOrder: 7,
+          playUrl: "Jogos/UltimateFootball.html",
+          downloadUrl: ""
+        },
+        {
+          id: 8,
+          title: "Neon Highway ’86",
+          category: "Corrida",
+          emoji: "🏎️",
+          badge: "NOVO",
+          version: "v1.0.0",
+          platform: "Navegador / PC / Celular",
+          developer: "ALCATECH GAMES",
+          description: "Desvie dos carros e colete cristais nesta corrida neon.",
+          longDescription:
+            "Acelere por uma pista infinita, desvie do tráfego e colete cristais amarelos. Use as setas ou A e D no teclado, ou toque nos lados da tela para guiar.",
+          tags: ["Corrida", "Neon", "Desvio", "Recorde"],
+          gradient: "linear-gradient(135deg,#0d0221,#7a1fff,#ff2a6d)",
+          featured: false,
+          releaseOrder: 8,
+          playUrl: "Jogos/Neon%20Highway%20%2786.html",
+          downloadUrl: ""
+        },
+        {
+          id: 9,
+          title: "Operação Raiz — Lab Linux",
+          category: "Educativo",
+          emoji: "🖥️",
+          badge: "NOVO",
+          version: "v1.0.0",
+          platform: "Navegador",
+          developer: "Anderson Faria",
+          description: "Aprenda comandos Linux em um terminal seguro e interativo.",
+          longDescription:
+            "Assuma o papel de um analista e investigue um servidor comprometido em cinco exercícios interativos. Aprenda comandos Linux em um ambiente simulado, sem executar nenhuma instrução no sistema real.",
+          tags: ["Linux", "Terminal", "Comandos", "Educação"],
+          gradient: "linear-gradient(135deg,#07100c,#0f3a2c,#1aa66f)",
+          featured: true,
+          releaseOrder: 9,
+          playUrl: "https://andersonfariaas.github.io/Terminal_Linux/",
+          downloadUrl: ""
+        },
+        {
+          id: 10,
+          title: "MineBlock",
+          category: "Aventura / Sandbox",
+          emoji: "⛏️",
+          badge: "NOVO",
+          version: "v1.0.0",
+          platform: "Navegador / PC / Celular",
+          developer: "ALCATECH GAMES",
+          description: "Explore um mundo infinito, construa, crafte e sobreviva.",
+          longDescription:
+            "Explore um mundo infinito com biomas, ciclo de dia e noite, chuva e criaturas. Colete recursos, construa estruturas, use o inventário e crie armas para sobreviver nos modos clássico e criativo.",
+          tags: ["Sandbox", "Construção", "Mundo aberto", "Sobrevivência"],
+          gradient: "linear-gradient(135deg,#1f7a44,#65a30d,#0f172a)",
+          featured: false,
+          releaseOrder: 10,
+          playUrl: "Jogos/MINEBLOCK.html",
+          downloadUrl: ""
+        },
+        {
+          id: 11,
+          title: "Turbo Soccer League",
+          category: "Esportes",
+          emoji: "⚽",
+          badge: "ATUALIZADO",
+          version: "v1.1.0",
+          platform: "Navegador / PC / Celular",
+          developer: "Davi Lanes Lima",
+          description: "Entre em partidas de futebol arcade com carros turbinados.",
+          longDescription:
+            "Controle seu carro e leve a bola até o gol adversário em partidas de futebol arcade. Escolha arenas, use turbo, desbloqueie itens na loja e jogue também no celular.",
+          tags: ["Futebol", "Carros", "Turbo", "Arenas"],
+          gradient: "linear-gradient(135deg,#0a1a2e,#1556c8,#e06c0a)",
+          featured: true,
+          releaseOrder: 11,
+          playUrl: "Jogos/TurboSoccerLeague.html",
+          downloadUrl: ""
+        },
+        {
+          id: 12,
+          title: "Dolphin Island: Gabryel Adventure 2",
+          category: "Plataforma",
+          emoji: "🏔️",
+          badge: "NOVO",
+          version: "v1.0.0",
+          platform: "Navegador / PC / Celular",
+          developer: "Davi Lanes Lima",
+          description: "Continue a aventura em quatro fases com inimigos, chefões e novas habilidades.",
+          longDescription:
+            "Uma aventura de plataforma em 4 fases: Descida da Montanha, Cidade Subterrânea, Ilha Vulcânica e Mundo Celestial. Explore cenários diferentes, derrote inimigos e chefões e use habilidades especiais para superar os desafios.",
+          tags: ["Plataforma", "Quatro fases", "Chefões", "Aventura"],
+          gradient: "linear-gradient(135deg,#071d4a,#1f5fb4,#ffc27a)",
+          featured: false,
+          releaseOrder: 12,
+          playUrl: "Jogos/GabryelAdventure2.html",
+          downloadUrl: ""
+        }
+      ]
+    };
+  },
+
+  computed: {
+    categories() {
+      return [
+        "Todos",
+        ...new Set(this.games.map(game => game.category))
+      ];
+    },
+
+    featuredGames() {
+      const selectedGames = this.games.filter(game => game.featured);
+      return selectedGames.length ? selectedGames : this.games;
+    },
+
+    currentFeaturedGame() {
+      if (!this.games.some(game => game.featured)) {
+        return this.games[0];
+      }
+
+      return this.featuredGames[this.currentFeaturedIndex] ||
+        this.featuredGames.find(game => game.featured) ||
+        this.featuredGames[0] || this.games[0];
+    },
+
+    filteredGames() {
+      const term = this.search.trim().toLocaleLowerCase("pt-BR");
+
+      let result = this.games.filter(game => {
+        const matchesCategory =
+          this.activeCategory === "Todos" ||
+          game.category === this.activeCategory;
+
+        const searchableText = [
+          game.title,
+          game.description,
+          game.category,
+          ...game.tags
+        ].join(" ").toLocaleLowerCase("pt-BR");
+
+        const matchesSearch = searchableText.includes(term);
+
+        return matchesCategory && matchesSearch;
+      });
+
+      if (this.sortBy === "name") {
+        result.sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
+      } else if (this.sortBy === "newest") {
+        result.sort((a, b) => b.releaseOrder - a.releaseOrder);
+      } else {
+        result.sort((a, b) =>
+          Number(b.featured) - Number(a.featured)
+        );
+      }
+
+      return result;
+    }
+  },
+
+  mounted() {
+    this.startFeaturedAutoplay();
+  },
+
+  beforeUnmount() {
+    this.stopFeaturedAutoplay();
+  },
+
+  methods: {
+    startFeaturedAutoplay() {
+      this.stopFeaturedAutoplay();
+      if (this.featuredPaused || this.featuredGames.length < 2) return;
+
+      this.featuredInterval = window.setInterval(() => this.nextFeatured(false), 6000);
+    },
+
+    stopFeaturedAutoplay() {
+      if (this.featuredInterval !== null) {
+        window.clearInterval(this.featuredInterval);
+        this.featuredInterval = null;
+      }
+    },
+
+    restartFeaturedAutoplay() {
+      this.stopFeaturedAutoplay();
+      this.startFeaturedAutoplay();
+    },
+
+    nextFeatured(manual = true) {
+      const total = this.featuredGames.length;
+      if (!total) return;
+
+      const currentIndex = this.featuredGames.findIndex(game => game.id === this.currentFeaturedGame.id);
+      this.currentFeaturedIndex = (Math.max(0, currentIndex) + 1) % total;
+      this.featuredImageFailed = false;
+      if (manual) this.restartFeaturedAutoplay();
+    },
+
+    previousFeatured() {
+      const total = this.featuredGames.length;
+      if (!total) return;
+
+      const currentIndex = this.featuredGames.findIndex(game => game.id === this.currentFeaturedGame.id);
+      this.currentFeaturedIndex = (Math.max(0, currentIndex) - 1 + total) % total;
+      this.featuredImageFailed = false;
+      this.restartFeaturedAutoplay();
+    },
+
+    selectFeatured(index) {
+      if (index < 0 || index >= this.featuredGames.length) return;
+
+      this.currentFeaturedIndex = index;
+      this.featuredImageFailed = false;
+      this.restartFeaturedAutoplay();
+    },
+
+    pauseFeaturedAutoplay() {
+      this.featuredPaused = true;
+      this.stopFeaturedAutoplay();
+    },
+
+    resumeFeaturedAutoplay() {
+      this.featuredPaused = false;
+      this.startFeaturedAutoplay();
+    },
+
+    markFeaturedCoverError(gameId) {
+      if (!this.featuredCoverErrors.includes(gameId)) {
+        this.featuredCoverErrors.push(gameId);
+      }
+    },
+
+    openGame(game) {
+      this.selectedGame = game;
+      this.reviews = [];
+      this.reviewLoading = true;
+      this.reviewError = "";
+      this.reviewSuccess = "";
+      this.reviewForm = { rating: 0, authorName: "", comment: "" };
+      this.loadReviews(game.id);
+    },
+
+    async readReviewsResponse(response) {
+      let result;
+
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error(
+          response.ok
+            ? "O serviço de avaliações retornou uma resposta inválida."
+            : "A API de avaliações não está disponível. Confira a implantação no Vercel."
+        );
+      }
+
+      if (!response.ok) {
+        throw new Error(result.error || "Não foi possível concluir a solicitação.");
+      }
+
+      return result;
+    },
+
+    async loadReviews(gameId) {
+      this.reviewLoading = true;
+      this.reviewError = "";
+
+      try {
+        const response = await fetch(`/api/reviews?game_id=${encodeURIComponent(gameId)}`);
+        const result = await this.readReviewsResponse(response);
+
+        if (this.selectedGame && this.selectedGame.id === gameId) {
+          this.reviews = result.reviews;
+        }
+      } catch (error) {
+        if (this.selectedGame && this.selectedGame.id === gameId) {
+          this.reviewError = error.message || "Não foi possível carregar as avaliações.";
+        }
+      } finally {
+        if (this.selectedGame && this.selectedGame.id === gameId) {
+          this.reviewLoading = false;
+        }
+      }
+    },
+
+    async submitReview() {
+      if (!this.selectedGame || !this.reviewForm.rating || this.reviewSubmitting) {
+        return;
+      }
+
+      this.reviewSubmitting = true;
+      this.reviewError = "";
+      this.reviewSuccess = "";
+
+      try {
+        const response = await fetch("/api/reviews", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            game_id: this.selectedGame.id,
+            rating: this.reviewForm.rating,
+            author_name: this.reviewForm.authorName,
+            comment: this.reviewForm.comment
+          })
+        });
+        await this.readReviewsResponse(response);
+
+        this.reviewSuccess = "Avaliação enviada. Obrigado por compartilhar sua opinião!";
+        this.reviewForm = { rating: 0, authorName: "", comment: "" };
+        await this.loadReviews(this.selectedGame.id);
+      } catch (error) {
+        this.reviewError = error.message || "Não foi possível enviar sua avaliação.";
+      } finally {
+        this.reviewSubmitting = false;
+      }
+    },
+
+    playGame(game) {
+      if (game.playUrl) {
+        window.open(game.playUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      this.showNotice(
+        "Jogo ainda não configurado",
+        `Adicione o endereço para jogar "${game.title}" no campo playUrl do código.`
+      );
+    },
+
+    downloadGame(game) {
+      if (game.downloadUrl) {
+        const link = document.createElement("a");
+        link.href = game.downloadUrl;
+        link.download = "";
+        link.rel = "noopener";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        return;
+      }
+
+      this.showNotice(
+        "Download indisponível",
+        `Adicione o link real do arquivo de "${game.title}" no campo downloadUrl.`
+      );
+    },
+
+    showNotice(title, message) {
+      this.notice = { title, message };
+    }
+  }
+}).mount("#app");
+document.getElementById("startup-status").hidden = true;
+</script>
+
+</body>
+</html>
