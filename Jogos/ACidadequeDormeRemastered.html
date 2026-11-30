@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>A Cidade que Dorme — Remastered 2.0</title>
+<style>
+:root{--bg:#070b12;--p:#0d1522;--l:#2a3b4d;--t:#d7e0e6;--m:#7e8fa0;--a:#8fb8a4;--r:#a33b3b;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font-family:Georgia,'Times New Roman',serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;background:#000}
+.mono,#hud,#pr,button,.tab{font-family:'Courier New',monospace}
+#hud{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));font-size:12px;color:#aebdc7;text-shadow:0 1px 2px #000;pointer-events:none;max-width:60vw}
+#lti{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));font-size:11px;color:#aebdc7;text-shadow:0 1px 2px #000;opacity:.85}@media (pointer:coarse){#lti{bottom:calc(146px + env(safe-area-inset-bottom))}}
+#hud b{color:var(--a);font-weight:400}#bars{display:flex;gap:4px;margin-top:4px}#bars span{width:60px;height:4px;background:#1b2632;display:block}#bars i{display:block;height:100%;background:#9fb8a0}#bars span+span i{background:#6d8ca3}
+#pr{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);font-size:13px;color:#e6efe9;background:#0b121cdd;border:1px solid var(--l);padding:4px 10px;pointer-events:none}
+#sb{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);width:min(760px,92vw);text-align:center;font-style:italic;font-size:clamp(13px,2.2vw,18px);color:#e8e2d0;text-shadow:0 2px 4px #000,0 0 8px #000;pointer-events:none}
+.scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#050810ee;z-index:5;padding:12px}
+.hid{display:none!important}
+.box{width:min(680px,100%);max-height:94vh;overflow:auto;background:linear-gradient(160deg,#101a28,#0a111b);border:1px solid var(--l);padding:20px 22px;box-shadow:0 0 60px #000}
+h1{font-size:clamp(26px,6vw,46px);margin:0 0 4px;letter-spacing:.12em;font-weight:400}h1 em{color:var(--r);font-style:normal}h2{margin:0 0 8px;font-weight:400;letter-spacing:.08em;color:var(--a)}
+p,li{line-height:1.55;color:#c5d0d8}small,.mu{color:var(--m)}
+button{background:#14202e;color:var(--t);border:1px solid #3b5163;padding:9px 14px;margin:3px 4px 3px 0;cursor:pointer;font-size:13px}button:hover,.tab.on{background:#26405a;border-color:var(--a)}
+.tab{display:inline-block;padding:6px 10px;border:1px solid var(--l);margin:0 3px 6px 0;cursor:pointer;font-size:12px}
+#dlg{align-items:flex-end;background:#0000;pointer-events:none}#dlg .box{pointer-events:auto;margin-bottom:3vh;border-color:#4a6a7a}
+#dh{color:var(--a);font-size:13px;letter-spacing:.1em;text-transform:uppercase}#dt{font-size:clamp(14px,2.3vw,18px)}
+.ct{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.card{border:1px solid var(--l);padding:8px;font-size:12px}.card.cur{border-color:var(--a)}.card.lk{opacity:.4}
+input[type=range]{width:100%;accent-color:#8fb8a4}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+.big{font-size:30px;padding:8px 14px;min-width:58px}.pzr{text-align:center}
+#tc{position:fixed;inset:auto 0 0 0;height:150px;z-index:3;pointer-events:none}#tc>*{pointer-events:auto;position:absolute}
+#joy{left:calc(16px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;border:1px solid #fff3;background:#ffffff0a}#kn{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#ffffff33}
+.tb{width:54px;height:54px;border-radius:50%;padding:0;font-size:16px;background:#0b121cbb;touch-action:none}
+#tc{right:env(safe-area-inset-right)}.box{touch-action:pan-y}#joy{touch-action:none}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="hud" class="hid"><div id="tm"></div><div id="ob"></div><div id="bars"><span><i id="bt"></i></span><span><i id="st"></i></span></div><div id="lti">Lanterna: toque em ☼ (ou tecle F)</div></div>
+<button id="psb" title="Pausa" style="position:fixed;right:calc(54px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));z-index:9;width:40px;height:40px;padding:0;margin:0;font-size:18px;background:#0b121cbb">⏸</button>
+<button id="fsb" title="Tela cheia" style="position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));z-index:9;width:40px;height:40px;padding:0;margin:0;font-size:20px;background:#0b121cbb">⛶</button>
+<div id="pr" class="hid"></div><div id="sb"></div>
+<div id="tc" class="hid"><div id="joy"><div id="kn"></div></div><button class="tb" id="tE" style="right:18px;bottom:78px">E</button><button class="tb" id="tR" style="right:82px;bottom:30px">»</button><button class="tb" id="tF" style="right:82px;bottom:94px">☼</button><button class="tb" id="tM" style="right:18px;bottom:14px">≡</button></div>
+<div id="ti" class="scr"><div class="box"><h1>A CIDADE <em>QUE DORME</em></h1><p class="mu mono" style="margin-top:0">REMASTERED 2.0 · Santa Aurora, 23:47</p><p>Todos os moradores adormeceram ao mesmo tempo. As televisões seguem ligadas, os semáforos mudam de cor, os relógios repetem o mesmo horário. Você é Alex. Descubra o que é o <b>Projeto SONO</b> — sem lutar, apenas observando, escutando e fugindo.</p><div id="tb"></div><div id="cs"></div></div></div>
+<div id="dlg" class="scr hid"><div class="box"><div id="dh"></div><p id="dt"></p><div id="db"></div></div></div>
+<div id="pz" class="scr hid"><div class="box pzr"><h2 id="ph"></h2><p id="pt" class="mu"></p><div id="pb"></div><p id="pm" class="mono"></p><button id="px">Sair</button></div></div>
+<div id="mn" class="scr hid"><div class="box"><div id="mt"></div><div id="mb"></div></div></div>
+<div id="en" class="scr hid"><div class="box"><h2 id="eh"></h2><p id="et"></p><p id="es" class="mu mono"></p><button id="eb">Menu principal</button></div></div>
+<script>
+(()=>{'use strict';
+const $=i=>document.getElementById(i),T=16,VW=480,VH=270,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const cv=$('cv'),g=cv.getContext('2d');cv.width=VW;cv.height=VH;
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const lt=mk(VW,VH),lg=lt.getContext('2d');
+const RNG=s=>()=>{s|=0;s=s+1831565813|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* ===== CONFIGURAÇÕES ===== */
+let S={mv:.6,sv:.8,fx:0,fl:0,sub:1,sens:1,tch:0,max:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('csd2s')||'{}'))}catch(e){}
+const MOB=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||('ontouchstart' in window)||navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(pointer:coarse)').matches);if(MOB&&!S.tchU)S.tch=1;
+const saveS=()=>{try{localStorage.setItem('csd2s',JSON.stringify(S))}catch(e){}};
+/* ===== ÁUDIO (WebAudio, só inicia após interação) ===== */
+const A={c:null,init(){if(this.c)return;try{const c=this.c=new(window.AudioContext||window.webkitAudioContext)();this.mg=c.createGain();this.sg=c.createGain();this.mg.connect(c.destination);this.sg.connect(c.destination);this.vol();
+const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}this.nb=b;
+const loop=(f,ty,out)=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;const fl=c.createBiquadFilter();fl.type=ty;fl.frequency.value=f;const gn=c.createGain();gn.gain.value=0;s.connect(fl).connect(gn).connect(out);s.start();return gn};
+this.rg=loop(1500,'lowpass',this.mg);this.xg=loop(900,'highpass',this.sg);
+const df=c.createBiquadFilter();df.frequency.value=240;this.dg=c.createGain();this.dg.gain.value=.05;this.o1=c.createOscillator();this.o2=c.createOscillator();this.o1.type='sawtooth';this.o2.type='triangle';this.o1.connect(df);this.o2.connect(df);df.connect(this.dg).connect(this.mg);this.o1.start();this.o2.start();
+this.tg=c.createGain();this.tg.gain.value=0;this.o3=c.createOscillator();this.o3.frequency.value=233;this.o3.connect(this.tg).connect(this.mg);this.o3.start()}catch(e){this.c=null}},
+vol(){if(!this.c)return;this.mg.gain.value=S.mv;this.sg.gain.value=S.sv},
+mood(f,rain,ten){if(!this.c)return;const t=this.c.currentTime;this.o1.frequency.setTargetAtTime(f,t,1.5);this.o2.frequency.setTargetAtTime(f*1.5,t,1.5);this.rg.gain.setTargetAtTime(rain?.22:0,t,1);this.tg.gain.setTargetAtTime(ten*.035,t,.5);this.o3.frequency.setTargetAtTime(233+ten*30,t,.5)},
+sfx(n){const c=this.c;if(!c)return;const t=c.currentTime;
+const nz=(d,f,v,ty='lowpass')=>{const s=c.createBufferSource();s.buffer=this.nb;const fl=c.createBiquadFilter();fl.type=ty;fl.frequency.value=f;const gn=c.createGain();gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl).connect(gn).connect(this.sg);s.start(t,Math.random());s.stop(t+d)};
+const to=(f,d,v,ty='sine',f2,w=0)=>{const o=c.createOscillator(),gn=c.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+w);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+w+d);gn.gain.setValueAtTime(v,t+w);gn.gain.exponentialRampToValueAtTime(.001,t+w+d);o.connect(gn).connect(this.sg);o.start(t+w);o.stop(t+w+d)};
+({step:()=>nz(.08,600,.6),click:()=>to(900,.05,.05,'square'),pick:()=>{to(520,.12,.1);to(780,.15,.1,'sine',0,.1)},buzz:()=>to(90,.35,.15,'sawtooth'),door:()=>{nz(.35,220,1.2);to(70,.3,.4,'sine',40)},
+phone:()=>{for(let i=0;i<6;i++)to(i%2?1400:1100,.12,.05,'square',0,i*.18);for(let i=0;i<6;i++)to(i%2?1400:1100,.12,.05,'square',0,1.6+i*.18)},
+whisper:()=>{nz(1.4,2600,.3,'bandpass');to(300,1.2,.02,'sine',200)},scare:()=>{nz(.9,3500,1,'highpass');to(130,.9,.4,'sawtooth',35)},ok:()=>{to(440,.2,.1);to(660,.3,.1,'sine',0,.15)},flash:()=>{to(1200,.04,.06,'square');to(700,.06,.05,'square',0,.04)},menu:()=>to(500,.1,.06,'triangle',700),back:()=>to(700,.1,.06,'triangle',450),talk:()=>{to(330,.1,.05,'triangle');to(400,.12,.05,'triangle',0,.08)},look:()=>to(600,.12,.05,'sine',800),lock:()=>{to(140,.12,.12,'square');to(110,.18,.12,'square',0,.1)},chap:()=>{to(110,1.2,.2,'sawtooth',80);to(220,1.5,.08,'sine',0,.1);to(330,1.5,.06,'sine',0,.3)},rech:()=>{to(300,.4,.08,'sine',900);to(900,.2,.06,'sine',0,.35)},tick:()=>to(1000,.03,.05,'square'),swoosh:()=>nz(.5,1800,.5,'bandpass'),end:()=>{to(220,2,.15);to(330,2,.12,'sine',0,.2);to(440,2.5,.1,'sine',0,.4)},adv:()=>to(800,.05,.04),breath:()=>nz(.6,1500,.35,'bandpass')})[n]?.()}};
+/* ===== DADOS: CAPÍTULOS, DIÁLOGOS, MAPAS ===== */
+const CH=[
+['A Noite Imóvel','Santa Aurora. 23:47. Nenhuma janela acesa está acordada.','Investigue o bairro: bilhete molhado e o relógio da praça.',['note','clock'],'s'],
+['Vozes nas Paredes','Algo sussurra dentro das paredes. A voz vem de um rádio que ninguém ligou.','Sintonize o rádio da praça na frequência do bilhete.',['radio'],'q'],
+['O Prédio dos Adormecidos','No mercadinho 24h, os clientes dormem em pé diante das prateleiras.','Abra o cofre do mercadinho e pegue a chave da escola.',['safe'],'t'],
+['A Escola Vazia','O prédio cheira a giz e a chuva antiga. Todos os nomes na chamada estão presentes.','Restaure a energia e ache o livro de chamada. Cuidado com os passos.',['power','register'],'e'],
+['Frequência Perdida','Na estação, o painel anuncia um trem que nunca chega.','Ajuste o relógio da plataforma e pegue o cartão de acesso.',['time'],'n'],
+['O Arquivo Municipal','A prefeitura guarda a verdade em pastas que ninguém deveria abrir.','Ache o arquivo SONO e ative o elevador do porão.',['files','sym'],'h'],
+['A Cidade Subterrânea','Sob Santa Aurora existe outra cidade, feita de cabos e vidro.','Restaure o gerador do distrito subterrâneo.',['gen'],'u'],
+['Projeto SONO','Os registros mostram rostos conhecidos. Um deles é o seu.','Leia o terminal de monitoramento.',['logs'],'u'],
+['O Último Experimento','Todos os sinais convergem para o console central.','Decida o destino da cidade no console.',['end'],'u'],
+['Quando a Cidade Acordar','Tudo tem um preço. A manhã chega devagar.','Fim.',['x'],'u']];
+const DL={
+mara:{n:'Mara',r:'vizinha',a:{t:'Você está acordado?! Meu irmão Davi mora do outro lado da cidade e fala dormindo pelo rádio da minha cozinha. Ele perdeu o urso de pelúcia na praça… pode procurar?',o:[['Vou procurar o urso.','b','q:toy;tr+','N:toyq'],['Não tenho tempo para isso.','c','tr-','N:toyq'],['Entregar o urso de pelúcia.','d','give:Urso de pelúcia;F:toydone;tr+;mem:Davi repetia “Turma Zero” enquanto dormia. Mara guardou isso por anos.','I:Urso de pelúcia'],['Por que você está acordada?','e']]},
+r:{t:'Ainda por aqui? Cuidado com a luz da lanterna. Eles olham para o que brilha.'},b:{t:'Obrigada. Ele deixava as coisas perto dos bancos, onde a música começava.'},c:{t:'Todos dizem isso quando percebem que ninguém acorda. Boa sorte.'},d:{t:'Davi! Ele sempre repetia “Turma Zero” dormindo. Procure isso na escola.'},e:{t:'Eu tomei café às 23:30. Dizem que a cafeína atrapalha o sinal. Acho que é só sorte.'}},
+joao:{n:'Sr. João',r:'zelador da praça',a:{t:'Quarenta anos aqui e nunca vi a fonte correr ao contrário. A água sobe quando alguém sonha alto demais.',o:[['Já aconteceu antes?','b'],['Mostrar o símbolo dos três círculos.','c','tr+;F:joao','F:clock'],['O que o monumento diz?','d']]},
+r:{t:'Eu não sei de nada. Pergunte a outro.'},b:{t:'Não… não sei de nada. Vá embora, garoto.'},c:{t:'…O selo da Estação Aurora. Em 1998 passaram cabos sob a praça. Eu assinei a autorização sem ler.'},d:{t:'“Que a cidade durma em paz.” Escreveram isso antes de todo mundo dormir.'}},
+lina:{n:'Lina',r:'atendente',a:{t:'A TV do mercado mostra a praça com três segundos de atraso. O gerente anotou o código do cofre em dois lugares. Nunca entendi por quê.',o:[['Onde ficam as anotações?','b','F:hintsafe'],['Você viu alguém?','c']]},
+r:{t:'Não consigo parar de olhar a TV. Ela olha de volta.'},b:{t:'No caixa e na geladeira de bebidas. Eu não toco nelas.'},c:{t:'Uma mulher de jaleco entrou no escritório às 23:46. Nunca saiu. Era a doutora Vega.'}},
+caio:{n:'Caio',r:'zelador da escola',a:{t:'A chamada marca todos presentes, até quem se mudou. O quadro de força está travado. A ordem dos fusíveis estava no quadro-negro.',o:[['Você ouviu algo?','b'],['Posso confiar em você?','c','tr+']]},
+r:{t:'Se ouvir passos descalços, apague a lanterna e fique parado.'},b:{t:'Passos no teto. Ritmo lento de gente descalça. Eles só escutam, nunca enxergam bem.'},c:{t:'Eu também durmo, sabe. Só acordo quando lembro de acordar.'}},
+nora:{n:'Nora',r:'arquivista',a:{t:'O projeto SONO sincronizava sonhos por sinais eletromagnéticos. A prefeitura arquivou tudo. O elevador do porão exige o cartão e uma sequência de símbolos.',o:[['O que era o projeto?','b','F:implant'],['Onde está a sequência?','c','','F:files'],['Como chego ao porão?','d','','N:files']]},
+r:{t:'Ande devagar nos corredores. Eles ouvem a pressa.'},b:{t:'Todo morador recebeu um receptor na vacinação de 1998. Você também, Alex.'},c:{t:'Na pasta ECO: lua, olho, espiral. Nessa ordem.'},d:{t:'Primeiro ache o arquivo público. Depois o cartão da estação.'}},
+teles:{n:'Prefeito Teles',r:'prefeito',a:{t:'Projeto SONO? Nunca ouvi falar. A cidade dorme porque é tarde, Alex.',o:[['Confrontar com o relatório SONO.','b','F:teles;tr+','F:files'],['Acusá-lo sem provas.','c','tr-','N:files'],['Deixar para lá.','']]},
+r:{t:'Faça o que precisa fazer.'},b:{t:'…Eu autorizei. A doutora Vega garantiu que era seguro. Desligue o painel e todos acordam — ou fiquem presos para sempre. Escolha com cuidado.'},c:{t:'Ofensivo. Procure o que quiser. Não achará nada.'}},
+vega:{n:'Dra. Elena Vega',r:'cientista',a:{t:'Você veio. Eu fui a responsável. O sinal nos prendeu. Tudo converge no console, e há uma gravação que você não deveria ouvir.',o:[['O que acontece se eu cortar o sinal?','b'],['Quem é a criatura?','c','F:vega;tr+']]},
+r:{t:'Eu fico aqui. Alguém precisa lembrar quem eles eram.'},b:{t:'Cortar de uma vez pode acordar todos… ou calar a cidade. Depende do que você descobriu e de em quem confiou.'},c:{t:'O Sonâmbulo foi um técnico. Sonha de olhos abertos. Ele só escuta, e persegue o ruído.'}}};
+const VOICES=[[0,'Um sussurro: “…vinte e três e quarenta e sete…”'],[1,'Do rádio: “…não acorde… ainda não…”'],[2,'Uma voz infantil: “Turma Zero, presente.”'],[3,'“Alex… você já esteve aqui.”'],[5,'“O sono é um favor que a cidade lhe faz.”'],[7,'“Pare de procurar. Durma.”'],[8,'“Escolha. Todos estão ouvindo.”']];
+const CT=[['clock','q','Todos os relógios da praça marcam 23:47. Ao mesmo tempo.'],['register','e','O livro de chamada se fecha sozinho atrás de você.'],['files','h','Um telefone toca no andar de cima. Três toques. Silêncio.']];
+/* mapas: so=sólidos[x,y,w,h,tipo,portão?] ex=saídas[x,y,w,h,destino,tx,ty,flags,msg] lm=postes np=NPCs */
+const PAL={mara:['#d3a98a','#5a2f2f','#8a4f7c','#34303f'],joao:['#caa27e','#8f8f8f','#6b5a38','#2c3329'],lina:['#e0b894','#2a2a3a','#3d6f8c','#2a2f3a'],caio:['#b88a66','#1c1c1c','#4e7a4e','#3a3a2e'],nora:['#d8b090','#8a8a92','#8a4a42','#2e2830'],teles:['#d0a888','#aaa','#2b2b36','#1c1c24'],vega:['#e2c0a2','#4a2a1a','#d8d8d0','#34404a'],alex:['#dcbc9c','#2b2118','#3f7388','#272f40']};
+const MAPS={
+s:{n:'Bairro Residencial',w:50,h:22,out:1,f:['#18222d','#1b2631'],wl:'#26323c',dk:.72,sp:.95,mo:55,sx:4,sy:10,
+so:[[3,3,8,5,'bld'],[12,3,8,5,'bld'],[26,3,8,5,'bld'],[36,3,10,5,'bld'],[8,15,4,2,'car'],[31,16,4,2,'car'],[21,3,2,2,'mach'],[22,15,2,2,'tree'],[40,16,2,2,'tree']],lm:[[10,9],[28,9],[44,9]],
+ex:[[48,8,2,4,'q',3,11]],np:[['mara',30,11]],
+ob:[{id:'note',x:7,y:10,l:'Bilhete molhado',t:'Letra trêmula: “Se o relógio parar, não siga a música. Procure a luz azul.” No verso, rabiscado: 101.5',f:'note',it:['Bilhete molhado','doc','Fala de relógio parado, música e luz azul. No verso: 101.5.'],c:1,th:'Alguém sabia que o relógio pararia. 101.5 parece uma frequência de rádio.',cs:'clue'},
+{id:'mail',x:16,y:9.5,l:'Caixa de correio',t:'Cartas para moradores diferentes. Todas com o mesmo carimbo: 23/11. Nenhuma foi aberta.',f:'mail',c:1},
+{id:'tvh',x:15,y:8.2,l:'Casa com TV ligada',t:'Pela janela: o noticiário mostra esta rua, ao vivo. Há alguém parado atrás de você na imagem. Você se vira. Nada.',f:'tvh',c:1,tv:1,cs:'sup',rq:'note',rm:'Uma TV ligada, tela cheia de estática. Talvez eu ainda não entenda o que procuro.'},
+{id:'b1',x:23.6,y:6,l:'Pilhas',t:'Pilhas ainda lacradas, escondidas atrás de uma lixeira. Bateria +40%.',bat:40,pk:1},
+{id:'sec1',x:24.5,y:7,l:'Fotografia antiga',t:'Foto de 1998: técnicos de jaleco diante da praça. No canto, uma criança de costas. A pinta no pescoço é igual à sua.',sec:1,f:'sec1'}]},
+q:{n:'Praça Central',w:40,h:24,out:1,f:['#1a2630','#1e2a34'],wl:'#2a3540',dk:.7,sp:1,mo:50,sx:3,sy:11,
+so:[[3,4,6,5,'bld'],[12,3,7,5,'bld'],[30,3,7,5,'bld'],[19,3,2,6,'pil'],[8,16,4,1,'bench'],[28,16,4,1,'bench'],[16,10,8,4,'fount'],[6,19,2,2,'tree'],[33,19,2,2,'tree']],lm:[[14,15],[26,15],[20,20]],
+ex:[[0,10,2,4,'s',46,11],[38,10,2,4,'t',3,11]],np:[['joao',14,12]],
+ob:[{id:'clk',x:20,y:9.7,l:'Relógio público',t:'Parado em 23:47. Atrás do mostrador há um símbolo: três círculos ligados.',f:'clock',it:['Símbolo da cidade','doc','Três círculos ligados. Selo da Estação Aurora.'],c:1,th:'O símbolo dos três círculos aparece em toda a cidade.'},
+{id:'rad',x:10,y:15,l:'Rádio velho',t:'',p:'radio',f:'radio',ok:'Sob a estática, uma voz calma: “A cidade foi conectada em 1998. O sono é uma frequência. Siga os cabos até a prefeitura.”',rq:'note',rm:'O rádio só chia. O bilhete talvez diga em que frequência ouvir.',c:1,th:'A voz no rádio confirma: o sono é uma frequência.'},
+{id:'plq',x:14,y:9,l:'Placa do monumento',t:'“Fundada em 1962. Em 1998 recebeu o Selo da Estação Aurora. Que a cidade durma em paz.”',f:'plq',c:1},
+{id:'toy',x:31,y:17.4,l:'Urso de pelúcia',t:'Um urso sujo de lama, com um nome costurado: Davi.',it:['Urso de pelúcia','q','Pertence ao irmão de Mara.'],pk:1,f:'toyf'},
+{id:'b2',x:7,y:21,l:'Pilhas',t:'Pilhas dentro de um vaso. Bateria +40%.',bat:40,pk:1},
+{id:'sec2',x:20,y:15,l:'Placa sob a fonte',t:'Gravado na base: “Receptor 0001 — A. Moreira”. O sobrenome de Alex.',sec:1,f:'sec2'}]},
+t:{n:'Mercadinho 24 Horas',w:36,h:22,f:['#232a33','#272f39'],wl:'#2f3a44',dk:.8,sp:1,mo:48,sx:3,sy:11,
+so:[[4,4,10,2,'shelf'],[4,8,10,2,'shelf'],[22,8,8,2,'shelf'],[24,4,8,2,'shelf'],[15,2,8,2,'fridge'],[4,13,4,2,'desk'],[26,12,1,3,'wallp'],[26,17,1,4,'wallp']],lm:[[10,3],[20,3],[30,11]],
+ex:[[0,10,2,4,'q',36,11],[34,10,2,4,'e',3,12,['safe'],'O portão leste está trancado. Falta uma chave.']],np:[['lina',8,12]],
+ob:[{id:'tvs',x:20,y:5,l:'Televisão do mercado',t:'A imagem mostra a praça com três segundos de atraso. Em um quadro, surge uma porta onde ficava a fonte.',f:'tvs',c:1,tv:1},
+{id:'csh',x:6,y:16,l:'Caixa registradora',t:'Post-it do gerente: “Cofre: 47__ (o resto está na geladeira)”.',f:'csh',it:['Post-it do gerente','doc','Cofre: 47__'],c:1},
+{id:'frg',x:19,y:4.6,l:'Geladeira de bebidas',t:'Etiqueta colada atrás do vidro: “Cofre: __29”.',f:'frg',it:['Etiqueta da geladeira','doc','Cofre: __29'],c:1},
+{id:'sf',x:32,y:19,l:'Cofre do escritório',t:'',p:'code',code:'4729',f:'safe',ok:'O cofre abre. Dentro, uma chave com a etiqueta “ESCOLA”.',it:['Chave da escola','key','Abre o portão leste do mercadinho.'],th:'O código estava dividido para que ninguém o tivesse inteiro.',rq:'csh',rm:'Um cofre de quatro dígitos. Preciso do código antes.'},
+{id:'chg',x:33,y:14,l:'Tomada de recarga',t:'Você recarrega a lanterna por completo.',rc:1},
+{id:'b3',x:5,y:19,l:'Pilhas',t:'Um pacote esquecido no estoque. Bateria +40%.',bat:40,pk:1}]},
+e:{n:'Escola Municipal',w:44,h:24,f:['#202a2c','#232e30'],wl:'#2c3a38',dk:.84,sp:1,mo:44,sx:3,sy:12,
+so:[[4,4,8,2,'desk'],[14,4,8,2,'desk'],[4,16,8,2,'desk'],[30,3,10,2,'shelf'],[18,10,2,2,'pil'],[34,16,6,2,'desk']],lm:[[12,9],[28,9],[38,14]],
+ex:[[0,10,2,4,'t',32,11],[42,10,2,4,'n',3,10,['power'],'O portão da escola está sem energia.']],np:[['caio',22,13]],
+ob:[{id:'brd',x:25,y:3.8,l:'Quadro-negro',t:'Meio apagado: “Fusíveis: 3 → 1 → 2”. Embaixo, riscado: Turma Zero.',f:'board',it:['Anotação do quadro','doc','Ordem dos fusíveis: 3, 1, 2.'],c:1},
+{id:'reg',x:24,y:15,l:'Livro de chamada',t:'Turma Zero. Todos os nomes com data de entrada 23 de novembro. Nenhum com data de saída. O último nome é Alex Moreira.',f:'register',it:['Livro de chamada','doc','Turma Zero. Última linha: Alex Moreira.'],c:1,th:'A cidade conhecia meu nome antes de eu chegar.'},
+{id:'pw',x:41,y:8,l:'Quadro de força',t:'',p:'sw',n:3,seq:[3,1,2],f:'power',ok:'As luzes do corredor acendem. O portão leste destrava com um estalo.',c:1,rq:'board',rm:'Três fusíveis, ordem desconhecida. Errar pode queimar tudo.'},
+{id:'lib',x:35,y:4.7,l:'Biblioteca',t:'Livro aberto: “Sono compartilhado — estudo de caso”. Marcação no capítulo 3: frequência 88.3.',f:'lib',it:['Estudo de caso','doc','Frequência 88.3'],c:1},
+{id:'sec3',x:8,y:20,l:'Desenho de criança',t:'Giz na parede: uma figura alta sem rosto cercada de gente dormindo. Embaixo: “Ele só escuta”.',sec:1,f:'sec3'}],cr:[[8,9],[34,9],[34,18],[8,18]]},
+n:{n:'Estação de Metrô',w:44,h:22,f:['#1c242b','#202930'],wl:'#26323a',dk:.82,sp:1.05,mo:46,sx:3,sy:10,
+so:[[4,3,8,3,'bld'],[6,15,32,4,'train'],[30,3,5,2,'mach']],lm:[[10,9],[24,9],[36,9]],
+ex:[[0,8,2,4,'e',40,11],[42,8,2,4,'h',3,12]],np:[],
+ob:[{id:'sgn',x:16,y:7.5,l:'Painel eletrônico',t:'“PRÓXIMO TREM: 23:47 — SEMPRE.” O painel pisca. A palavra SEMPRE falha por um instante.',f:'sign',c:1},
+{id:'tck',x:8,y:6.6,l:'Bilheteria',t:'Na gaveta: um bilhete sem data com “88.3” e um mapa dos túneis. Anotação: “Gerador: alavancas 2 → 4 → 1 → 3”.',f:'tick',it:['Mapa dos túneis','doc','Gerador: alavancas 2, 4, 1, 3.'],c:1},
+{id:'tclk',x:22,y:4,l:'Relógio da plataforma',t:'',p:'time',f:'time',ok:'O relógio marca 23:47. Em algum lugar, uma trava se abre.',c:1},
+{id:'mnt',x:38,y:7,l:'Armário de manutenção',t:'Dentro, um cartão com o selo dos três círculos. Você o guarda.',f:'card',it:['Cartão de acesso','key','Libera o elevador da prefeitura.'],rq:'time',rm:'Trancado. A trava responde ao relógio da plataforma.'},
+{id:'wag',x:20,y:14.3,l:'Vagão parado',t:'Passageiros dormem em pé. Todos viram o rosto para a mesma parede.',f:'wag',c:1}],cr:[[6,9],[38,9],[38,13],[6,13]]},
+h:{n:'Prefeitura',w:40,h:24,f:['#2a2a30','#2e2e35'],wl:'#34323a',dk:.8,sp:1,mo:50,sx:3,sy:12,
+so:[[16,12,8,2,'desk'],[3,3,8,2,'shelf'],[28,3,9,3,'shelf'],[3,16,6,2,'desk'],[30,16,6,2,'desk']],lm:[[10,9],[24,9],[34,12]],
+ex:[[0,10,2,4,'n',40,11],[38,10,2,4,'u',3,11,['sym','card'],'O elevador do porão exige o cartão e a sequência de símbolos.']],np:[['nora',10,10],['teles',33,19]],
+ob:[{id:'fl',x:32,y:6,l:'Arquivo público',t:'Pasta ECO: o SONO sincronizava sonhos por sinais eletromagnéticos. Sequência de ativação: lua, olho, espiral. Abaixo da prefeitura há uma estação.',f:'files',it:['Relatório SONO','doc','Pasta ECO. Sequência: lua, olho, espiral.'],c:1,th:'A cidade participou de um experimento sem saber.',cs:'sono'},
+{id:'sy',x:20,y:16,l:'Painel do elevador',t:'',p:'sym',f:'sym',ok:'O elevador desperta. A porta do porão se destrava.',rq:'files',rm:'Cinco símbolos e nenhuma ordem. A pasta ECO deve dizer.',c:1},
+{id:'ata',x:6,y:5.7,l:'Ata da reunião',t:'“Se o sinal vazar, a cidade deve ser mantida em sono até a conclusão.” Assinado: Teles e Vega.',f:'ata',c:1},
+{id:'vis',x:20,y:11.4,l:'Livro de visitas',t:'1998. Uma assinatura infantil: “Alex veio ver o papai trabalhar”. A letra é a sua.',f:'vis',c:1},
+{id:'sec4',x:36,y:21,l:'Memorando riscado',t:'“Sujeito A. Moreira: receptor ativo desde os 6 anos. Não permitir despertar.”',sec:1,f:'sec4'}],cr:[[6,9],[34,9],[34,20],[6,20]]},
+u:{n:'Distrito Subterrâneo',w:46,h:22,f:['#151c22','#182027'],wl:'#1e2a31',dk:.9,sp:.9,mo:38,sx:3,sy:11,
+so:[[10,4,4,3,'mach'],[18,4,4,3,'mach'],[22,10,4,4,'fount'],[8,14,2,3,'pil'],[30,4,4,3,'mach'],[36,9,1,5,'wallp','lab'],[36,14,1,14,'wallp'],[36,2,1,7,'wallp']],lm:[[8,9],[20,17],[32,12]],
+ex:[[0,9,2,4,'h',36,11]],np:[['vega',41,17]],
+ob:[{id:'gn',x:7,y:6,l:'Gerador',t:'',p:'sw',n:4,seq:[2,4,1,3],f:'gen',ok:'O gerador ronca. Luzes frias acendem por todo o distrito.',c:1,rq:'tick',rm:'Quatro alavancas. Preciso da ordem certa.'},
+{id:'tm',x:32,y:6,l:'Terminal de monitoramento',t:'Registros: o experimento ligou cada habitante a um sonho comum. O receptor de Alex nunca foi desativado. Último log: “Sujeito A. reconectado ao chegar na cidade”.',f:'logs',it:['Registros do SONO','doc','Alex é o único receptor ativo fora da cidade.'],c:1,rq:'gen',rm:'Sem energia.',cs:'truth',th:'Eu fui o primeiro receptor. Talvez por isso eu possa acordá-los.'},
+{id:'cam',x:24,y:15,l:'Câmara de observação',t:'Dentro, uma cama vazia com uma etiqueta: A. Moreira. O lençol ainda está morno.',f:'cam',c:1},
+{id:'lab',x:35,y:11,l:'Porta do laboratório',t:'',p:'code',code:'0883',f:'lab',ok:'A porta cede. No fundo do laboratório, uma mulher de jaleco levanta a cabeça.',cs:'lab',rq:'lib',rm:'Fechadura de quatro dígitos. Algo sobre uma frequência.'},
+{id:'cg',x:5,y:9,l:'Carregador do gerador',t:'Você recarrega a lanterna por completo.',rc:1},
+{id:'con',x:24,y:3.5,l:'Console central',t:'',p:'end',rq:'logs',rm:'O console está bloqueado. Preciso ler os registros primeiro.'},
+{id:'sec5',x:43,y:19,l:'Gravação de Alex',t:'Uma fita com sua voz de criança: “Quando a cidade dormir, eu acordo primeiro”.',sec:1,f:'sec5',rq:'lab',rm:''}],cr:[[6,8],[34,8],[34,17],[6,17]]}};
+const E=(id,x,y,l,t,tv)=>({id,x,y,l,t,c:1,lr:1,tv});
+const EXT={
+s:{w:66,h:28,ex:[[64,8,2,4,'q',3,11]],
+so:[[48,3,9,5,'bld'],[58,3,6,5,'bld'],[3,20,9,6,'bld'],[14,20,8,6,'bld'],[26,20,10,6,'bld'],[40,20,8,6,'bld'],[52,20,10,6,'bld'],[46,15,4,2,'car'],[55,16,4,2,'car'],[60,16,2,2,'tree'],[14,16,2,2,'tree']],
+lm:[[56,9],[18,23],[38,23],[58,23]],
+ob:[E('sl1',14,19,'Casa abandonada','Dentro, a mesa está posta para quatro. A comida está fresca. Os pratos nunca foram usados.'),
+E('sl2',28,19,'Janela com TV','Um telejornal repete a mesma notícia: “Santa Aurora bate recorde de sono profundo”.',1),
+E('sl3',45,19,'Loja fechada','Placa: FECHADO PARA O SONO. Na porta, uma lista de clientes “autorizados”. Todos têm receptor.'),
+E('sl4',56,19,'Jardim murcho','As flores foram plantadas em círculos ligados, como o selo da cidade.'),
+E('sl5',52,10,'Cartaz da prefeitura','1998: “Vacinação do Sono. Gratuita. Obrigatória para menores de 10 anos.”'),
+E('sl6',50,13.6,'Bueiro aberto','Sob a tampa, cabos grossos correm em direção à praça. Estão quentes, como veias.'),
+E('sl7',5,19,'Triciclo no jardim','Um triciclo gira devagar sozinho, sem vento. Na lateral, o nome: ALEX.'),
+E('sl8',23.5,23,'Beco sul','Pichado na parede com tinta ainda úmida: “ELE ESCUTA. NÃO CORRA.”'),
+E('sl9',37.5,24,'Colchão no beco','Um colchão com a marca de um corpo. Ao lado, um relógio de pulso parado em 23:47.')]},
+q:{w:52,h:30,ex:[[0,10,2,4,'s',62,11],[50,10,2,4,'t',3,11]],
+so:[[40,3,8,5,'bld'],[4,23,9,5,'bld'],[16,23,8,5,'bld'],[28,23,8,5,'bld'],[40,23,9,5,'bld'],[38,15,2,2,'pil'],[14,19,2,2,'tree'],[24,19,2,2,'tree'],[44,17,4,1,'bench']],
+lm:[[8,13],[36,12],[44,20],[14,26]],
+ob:[E('ql1',6,9.5,'Coreto','No palco, instrumentos tocam uma nota só: Lá. As partituras têm uma única linha, repetida.'),
+E('ql2',33,9,'Banca de jornal','Todos os jornais são de 24/11/1998: “Cidade amanhece sem sonhos ruins”.'),
+E('ql3',44,9.5,'Posto SONO','Fachada de um posto de saúde. Cartaz: “Consulta do sono — sem hora marcada”. A luz interna nunca apaga.'),
+E('ql4',8,22,'Moedas no chão','Moedas espalhadas, todas cunhadas com os três círculos. Alguém as jogava como se pagasse por silêncio.'),
+E('ql5',20,22,'Vitrine de eletrônicos','Todos os televisores mostram Alex parado diante da vitrine, de costas.',1),
+E('ql6',32,22,'Padaria','O pão ainda está quente. O forno está desligado desde 1998.'),
+E('ql7',44,22,'Farmácia 24h','Caixas de “suplemento do sono” etiquetadas para Alex Moreira. A data de retirada é amanhã.'),
+E('ql8',38,14.2,'Monumento esquecido','“Aos 214 moradores que concordaram em sonhar.” Há 214 nomes. O último foi raspado.'),
+E('ql9',46,16.4,'Caderno no banco','“Se você lê isto, ainda não está dormindo. Fuja do que anda devagar. Apague a luz quando ele escutar.”')]},
+t:{w:46,h:28,ex:[[0,10,2,4,'q',47,11],[44,10,2,4,'e',3,12,['safe'],'O portão leste está trancado. Falta uma chave.']],
+so:[[12,13,8,2,'shelf'],[22,13,3,2,'shelf'],[8,18,10,2,'shelf'],[4,22,12,2,'shelf'],[18,22,6,2,'shelf'],[26,21,1,7,'wallp']],
+lm:[[10,17],[10,24],[38,17],[38,23]],
+ob:[E('tl1',14,7,'Corredor de enlatados','Todas as latas têm validade 23/11/1998. Nenhuma está vencida.'),
+E('tl2',13,20.4,'Estoque','Caixas de “Cápsulas Soneca”, patrocínio do Projeto SONO. Remessa mensal enviada à prefeitura.'),
+E('tl3',28,6.8,'Quadro de avisos','Escala dos funcionários: ninguém trabalha depois das 23:47. Escrito à mão: “Quem ficar, não conta”.'),
+E('tl4',36,17,'Mesa do gerente','Diário: “Vi a Dra. Vega levar um carrinho de fitas ao subsolo. Perguntei. Ela sorriu e disse que eu estava cansado.”'),
+E('tl5',41,22,'Monitor de segurança','Gravação: às 23:46 todos os clientes pararam, olharam para a câmera e sorriram ao mesmo tempo.',1),
+E('tl6',20,25,'Câmara fria','Dentro, uma cama de campanha. Alguém dormiu aqui, acordado, por semanas, tentando não sonhar.'),
+E('tl7',7,24.5,'Rádio de balcão','A estática forma uma frase, repetida baixinho: “não olhe para o teto”.')]},
+e:{w:56,h:30,ex:[[0,10,2,4,'t',41,11],[54,10,2,4,'n',3,10,['power'],'O portão da escola está sem energia.']],
+so:[[44,3,8,2,'shelf'],[44,14,8,2,'desk'],[4,24,10,2,'desk'],[16,24,10,2,'desk'],[30,24,10,2,'desk'],[28,13,2,2,'pil']],
+lm:[[8,22],[26,22],[46,9],[46,22]],cr:[[8,9],[46,9],[46,26],[8,26]],
+ob:[E('el1',18,7,'Cartazes de formatura','Turma Zero, 1998: vinte crianças em fila. Todas de olhos fechados. Uma delas tem a mão levantada.'),
+E('el2',47,6.5,'Estante proibida','Livros de capa branca: transcrições de sonhos de crianças. Todas descrevem um menino chamado Alex.'),
+E('el3',48,12.3,'Sala da diretora','Carta inacabada da diretora Beatriz: “Cancelem a Turma Zero. Eles não querem acordar. Alguém precisa acordá-los”.'),
+E('el4',10,22.3,'Laboratório de ciências','Um béquer com líquido que ondula no ritmo da sua respiração.'),
+E('el5',21,22.3,'Banheiro','No espelho embaçado, escrito com o dedo: “O ZELADOR NÃO DORME”.'),
+E('el6',35,22.3,'Depósito','Caixas de receptores: “Lote 98 — crianças”. Uma está aberta e vazia, com a etiqueta A. MOREIRA.'),
+E('el7',48,18,'Quadra de esportes','Uma bola quica sozinha. Cada vez que toca o chão, uma luz pisca em algum lugar da cidade.'),
+E('el8',14,12,'Arquivo escolar','Fichas de saúde: nenhum aluno tem alergia ou doença. Em vermelho, em todas: “APTO PARA DORMIR”.')]},
+n:{w:58,h:28,ex:[[0,8,2,4,'e',51,11],[56,8,2,4,'h',3,12]],cr:[[6,9],[50,9],[50,12],[6,12]],
+so:[[4,23,10,4,'bld'],[26,23,6,3,'mach'],[38,22,2,4,'pil'],[44,3,6,3,'bld']],
+lm:[[10,24],[28,22],[48,9],[48,23]],
+ob:[E('nl1',26,8,'Mapa da linha','Linha única: Praça, Prefeitura, Subterrâneo. O mapa não mostra a volta.'),
+E('nl2',47,6.8,'Cartazes','“Durma melhor no metrô. Cabines de descanso gratuitas.” Alguém desenhou olhos fechados em cada rosto.'),
+E('nl3',50,10,'Banco da plataforma','Um passageiro dorme sentado, bilhete na mão: destino “Subterrâneo — só ida”.'),
+E('nl4',10,21.5,'Sala de manutenção','Planilha: a tensão nos cabos sobe toda noite às 23:47. Alguém anotou: “Alex voltará”.'),
+E('nl5',23,21.8,'Quadro de cabos','Os fios sobem pelas paredes e entram no teto, espalhando-se pela cidade inteira.'),
+E('nl6',31,21.2,'Máquina de bilhetes','Imprime sozinha um bilhete: “Sua cabine está pronta, Alex”.'),
+E('nl7',46,21.5,'Escadaria interditada','Fita amarela. No fim da escada, a luz azul que o bilhete prometia.'),
+E('nl8',54,5,'Telão','Mostra um corredor subterrâneo onde figuras pálidas andam em círculo.',1),
+E('nl9',3,13,'Túnel lateral','Um sino de metal ecoa três vezes. Depois, passos. Devagar.')]},
+h:{w:52,h:30,ex:[[0,10,2,4,'n',53,10],[50,10,2,4,'u',3,11,['sym','card'],'O elevador do porão exige o cartão e a sequência de símbolos.']],cr:[[6,9],[46,9],[46,26],[6,26]],
+so:[[40,3,8,3,'shelf'],[40,16,8,2,'desk'],[4,22,8,2,'desk'],[16,22,8,2,'desk'],[26,22,2,4,'pil']],
+lm:[[10,22],[30,24],[44,10],[44,22]],
+ob:[E('hl1',44,6.8,'Arquivo II — moradores','Fichas de 214 moradores. Em cada uma: RECEPTOR INSTALADO. Faltam as de Alex e de Mara.'),
+E('hl2',44,14.5,'Sala de reuniões','Ata riscada: “Alex não pode saber. Ele é a antena”.'),
+E('hl3',8,19,'Recepção antiga','Telefone fora do gancho. Do fone, bem baixo: “…alô, Alex?”'),
+E('hl4',12,25,'Sala do protocolo','Protocolo 7: “Em caso de despertar, usar o Sonâmbulo para conter”. Ele foi um técnico.'),
+E('hl5',20,25,'Elevador de serviço','O painel lista: térreo, subsolo, subsolo, subsolo, subsolo… Não existe botão de saída.'),
+E('hl6',30,25,'Cofre-forte vazio','Um bilhete: “Levei a fita de Alex. Se eu falhar, ele merece ouvi-la. — E.V.”'),
+E('hl7',45,20.5,'Gabinete do prefeito','Foto: Teles e Vega com um menino de seis anos. Atrás, um quadro: “Dia 1 do experimento”.'),
+E('hl8',22,5,'Retrato do fundador','O fundador da cidade aparece de olhos fechados em todos os retratos.')]},
+u:{w:60,h:28,ex:[[0,9,2,4,'h',47,11]],cr:[[6,8],[34,8],[34,24],[6,24]],
+so:[[40,4,4,3,'mach'],[48,4,4,3,'mach'],[44,10,4,4,'fount'],[54,14,2,3,'pil'],[14,20,2,3,'pil'],[28,20,2,3,'pil'],[12,22,4,3,'mach'],[22,22,4,3,'mach']],
+lm:[[16,18],[24,24],[44,8],[48,22]],
+ob:[E('ul1',12,9.5,'Sala de geradores','Placa: GERADOR 3 — SUSTENTA O SONHO DE 214 PESSOAS. Abaixo, alguém riscou o número e escreveu 215.'),
+E('ul2',30,9.5,'Sala de monitoramento','Telas mostram os moradores dormindo. Cada tela tem um nome e a mesma frequência cardíaca.',1),
+E('ul3',6,20,'Dormitório dos técnicos','Camas feitas. Os crachás repousam sobre os travesseiros. Num deles, a foto do Sonâmbulo, antes de ser ele.'),
+E('ul4',18,19,'Corredor de contenção','Portas numeradas de 1 a 9. A número 7 está aberta por dentro, com marcas de unhas.'),
+E('ul5',28,24,'Câmara de arquivo','Fitas rotuladas por data. A mais recente: HOJE — 23:47 — ALEX CHEGA.'),
+E('ul6',46,7,'Cápsulas do laboratório','Cápsulas com crianças em sono profundo. A idade nas etiquetas: 6 anos. Todas desde 1998.'),
+E('ul7',53,12,'Tanque de observação','Na água surge uma imagem: a praça da cidade, deserta, coberta de neve.'),
+E('ul8',52,20,'Diário da Dra. Vega','“O sonho coletivo precisava de uma âncora. Escolhi um menino que não tinha ninguém. Nunca me perdoei.”'),
+E('ul9',44,24,'Mesa de comando','Quatro chaves, uma para cada final possível. Uma está faltando: a sua.')]}};
+for(const k in EXT){const e=EXT[k],m=MAPS[k];m.w=e.w;m.h=e.h;m.ex=e.ex;m.so.push(...e.so);m.lm.push(...e.lm);m.ob.push(...e.ob);if(e.cr)m.cr=e.cr}
+const O=(id,x,y,l,t,e)=>Object.assign({id,x,y,l,t,c:1,lr:1},e||{});
+const ANX={
+a:{n:'Casa dos Moreira',w:30,h:20,f:['#2a2420','#2e2823'],wl:'#3a3028',dk:.8,sp:1,mo:46,sx:6,sy:14,
+so:[[15,2,1,6,'wallp'],[15,11,1,8,'wallp'],[3,5,5,1,'bench'],[4,10,4,2,'desk'],[9,2,4,2,'shelf'],[18,12,5,3,'desk'],[24,3,3,3,'shelf'],[26,14,2,2,'desk']],
+lm:[[7,8],[22,8]],ex:[[5,17,2,1,'s',17,17]],np:[],
+ob:[O('a1',6,8.5,'Fotos da família','Um casal e um menino de seis anos. Atrás, uma placa: “Família Moreira — Lote 98”. Eles foram pagos para criá-lo.'),
+O('a2',5,3.6,'Televisão da sala','O mesmo desenho de 1998 em loop, sempre cortado no mesmo ponto: o menino adormece.',{tv:1}),
+O('a3',11,4.6,'Estante de livros','Livros infantis sobre sonhos. Todos com a mesma dedicatória: “Para o primeiro sonhador”.'),
+O('a4',7,12.8,'Mesa de jantar','Três pratos, um com o nome ALEX gravado. A comida está quente. Alguém acabou de sair.'),
+O('a5',13,9,'Corredor','Pegadas de pés pequenos e descalços indo e voltando do quarto. O mesmo trajeto, centenas de vezes.'),
+O('a6',20,15.8,'Cama de criança','Lençol bordado com três círculos ligados. Sob o travesseiro: “Durma, Alex. Obrigado por sonhar por nós”.'),
+O('a7',18,6,'Calendário','O dia 6 de dezembro está circulado em vermelho: “Aniversário do Alex. Dia da instalação”.',{f:'cal'}),
+O('a8',26,8.5,'Cômoda trancada','',{p:'code',code:'0612',f:'ironkey',lr:0,rq:'cal',rm:'Uma cômoda com cadeado de quatro dígitos. Preciso de uma data importante.',ok:'Dentro, uma chave de ferro enferrujada e um bilhete: “Se Alex voltar, abra a grade sob o coreto da praça”.',it:['Chave de ferro','key','Abre a grade sob o coreto da praça.'],th:'Meus pais adotivos sabiam que eu voltaria.'}),
+O('a9',11,15,'Telefone da sala','Um telefone toca sem parar. Ao atender: a sua própria respiração, gravada.')]},
+b:{n:'Túnel sob o Coreto',w:36,h:16,f:['#141c20','#172025'],wl:'#1e2a2e',dk:.88,sp:.95,mo:40,sx:4,sy:9,
+so:[[10,3,3,3,'mach'],[18,10,3,3,'mach'],[26,3,3,3,'mach'],[14,7,2,2,'pil'],[22,7,2,2,'pil']],
+lm:[[6,9],[20,6],[32,9]],ex:[[2,12,2,1,'q',10,10],[33,12,2,1,'c',27,11,['tunnel'],'A porta de serviço está sem energia. O painel antigo deve religá-la.']],np:[],
+ob:[O('b1',4,7,'Parede de cabos','Cabos grossos de 1998 saem da parede e sobem para a praça. À giz: “Linha do sonho — Santa Aurora”.'),
+O('b3',7,11,'Anotação na parede','Rabiscado: “Religar na ordem: segundo, terceiro, primeiro”.',{f:'tunhint'}),
+O('b2',12,7,'Painel antigo','',{p:'sw',n:3,seq:[2,3,1],f:'tunnel',lr:0,rq:'tunhint',rm:'Três interruptores sem rótulo. Preciso de uma ordem.',ok:'Uma luz fraca percorre o túnel. A porta de serviço do fundo destrava.'}),
+O('b4',20,5.6,'Cadeira adaptada','Uma cadeira de dentista com correias e eletrodos. Nos braços, marcas de unhas pequenas.'),
+O('b5',30,8,'Cofre de ferramentas','Dentro, uma chave com a etiqueta PORÃO — MERCADO.',{f:'cellar',rq:'tunnel',rm:'Trancado por um relé elétrico.',it:['Chave do porão','key','Abre o alçapão do mercadinho.']}),
+O('b6',33,5,'Mural de crianças','Desenhos de giz: uma figura alta sem rosto perto de uma criança dormindo. Assinado em letra infantil: Alex.')]},
+c:{n:'Porão do Mercadinho',w:32,h:18,f:['#1c2024','#1f2428'],wl:'#272d33',dk:.86,sp:1,mo:42,sx:5,sy:12,
+so:[[4,3,8,2,'shelf'],[14,3,8,2,'shelf'],[24,3,4,3,'mach'],[8,8,6,2,'desk'],[18,8,2,6,'pil']],
+lm:[[8,7],[22,10],[28,13]],ex:[[3,14,2,1,'t',19,18],[29,14,2,1,'b',31,10,['tunnel'],'Uma porta de ferro pesada. O painel do outro lado está desligado.']],np:[],
+ob:[O('c1',8,5.6,'Caixas “Lote 98”','Receptores numerados em ordem. O número 0001 está vazio: alguém o retirou. O seu.',{f:'r0001'}),
+O('c2',18,5.6,'Estoque de cápsulas','Cápsulas Soneca para uma cidade inteira durante vinte anos.'),
+O('c3',26,7,'Gravadora de fitas','Grava sozinha. A fita sai com o rótulo: “Sonhos de Alex, noite 1”.'),
+O('c4',11,10.6,'Mesa de rádio','Um rádio portátil e um bilhete: “Frequência da Turma Zero. A escola vai escutar”.',{f:'fieldradio',it:['Rádio de campo','tool','Capta o sinal da Turma Zero. Abre a porta do subsolo da escola.'],th:'Existe uma sala escondida sob a escola.'}),
+O('c5',6,15,'Colchonete','Latas abertas e um diário: “Sou o gerente. Fugi da loja quando os clientes sorriram. Ainda ouço a sirene às 23:47”.'),
+O('c6',29,12,'Gerador de reserva','Você recarrega a lanterna por completo.',{rc:1,c:0,lr:0})]},
+d:{n:'Sala Zero (Subsolo da Escola)',w:30,h:20,f:['#222a26','#252e29'],wl:'#2f3b34',dk:.85,sp:1,mo:44,sx:4,sy:14,
+so:[[4,4,4,2,'desk'],[10,4,4,2,'desk'],[16,4,4,2,'desk'],[4,9,4,2,'desk'],[10,9,4,2,'desk'],[16,9,4,2,'desk'],[22,2,6,4,'shelf']],
+lm:[[8,8],[18,8],[24,14]],ex:[[3,16,2,1,'e',20,17]],np:[],
+ob:[O('d1',6,6.4,'Carteira nº 1','Cada carteira tem um nome gravado. A primeira: ALEX.'),
+O('d2',12,6.4,'Carteira nº 2','DAVI. O irmão de Mara. O urso de pelúcia dele ficou na praça.'),
+O('d3',18,6.4,'Carteira nº 3','BEATRIZ. A futura diretora também foi da Turma Zero. Voltou para vigiar os antigos colegas.'),
+O('d4',6,12.4,'Quadro da turma','Todas as crianças têm uma estrela de papel, menos uma. A estrela de Alex está pendurada na lâmpada, acesa.'),
+O('d6',18,12.4,'Lousa','“Ano Zero do Sono”. O número 1998 está circulado várias vezes.',{f:'ano'}),
+O('d5',12,12.4,'Gaveta da professora','',{p:'code',code:'1998',f:'zerotape',lr:0,rq:'ano',rm:'Uma gaveta com cadeado de quatro dígitos. A lousa pode ajudar.',ok:'Dentro, uma fita K7: “Aula 1 — Como dormir juntos”.',it:['Fita da Turma Zero','doc','Gravação da primeira aula do experimento.'],th:'A Turma Zero foi o primeiro grupo conectado.'}),
+O('d7',25,6.8,'Relatórios da professora','“Aluno A. não fecha os olhos. Aluno A. escuta o que os outros sonham.”'),
+O('d8',25,12,'Gravador','Toca uma cantiga infantil. As outras crianças respondem dormindo. É a melodia da praça.')]},
+f:{n:'Túnel de Manutenção',w:34,h:18,f:['#161c24','#192029'],wl:'#212b36',dk:.87,sp:.95,mo:41,sx:4,sy:12,
+so:[[6,3,4,3,'mach'],[14,3,4,3,'mach'],[22,3,4,3,'mach'],[8,9,2,5,'pil'],[20,8,2,6,'pil'],[28,10,4,3,'mach']],
+lm:[[6,10],[16,9],[30,8]],ex:[[3,15,2,1,'n',18,19]],np:[],
+ob:[O('f2',5,12.5,'Escala de manutenção','“Ordem para religar: A, C, B, D.” Alguém anotou ao lado: 1, 3, 2, 4.',{f:'fhint'}),
+O('f1',8,7,'Quadro de disjuntores','',{p:'sw',n:4,seq:[1,3,2,4],f:'tkey',lr:0,rq:'fhint',rm:'Quatro disjuntores. Não sei a ordem certa.',ok:'Os cabos zumbem e o painel revela um compartimento com uma chave: selo da prefeitura.',it:['Chave do prefeito','key','Abre a passagem lacrada na prefeitura.']}),
+O('f3',16,7,'Mapa dos cabos','A cidade vista de cima: todos os cabos convergem para a prefeitura e descem ao distrito subterrâneo.'),
+O('f4',24,7,'Caderno do operador','“O sinal não é só um sono: é um lugar. Quem dorme chega lá.”'),
+O('f5',14,12.5,'Maca improvisada','Uma maca com cintos. No travesseiro, a marca de um pé descalço: o Sonâmbulo dormiu aqui antes de se levantar.'),
+O('f6',25,14,'Gravação do operador','Uma voz cansada: “Hoje o Teles mandou desligar a sirene de emergência. Se alguém acordar, ninguém vai ouvir”.'),
+O('f7',31,14.5,'Capacete de operador','Dentro, um bilhete: “Se encontrar o Alex, diga que ele não é uma ferramenta”.')]},
+g:{n:'Arquivo Zero (Prefeitura)',w:28,h:18,f:['#26222a','#29252e'],wl:'#332e3a',dk:.85,sp:1,mo:45,sx:4,sy:12,
+so:[[4,3,6,2,'shelf'],[12,3,6,2,'shelf'],[20,3,5,2,'shelf'],[8,8,4,2,'desk'],[20,9,4,2,'desk']],
+lm:[[8,7],[18,10]],ex:[[3,15,2,1,'h',44,23]],np:[],
+ob:[O('g1',7,5.6,'Pasta “Sujeito A.”','Alex foi escolhido porque dormia pouco e sonhava demais. Os pais biológicos morreram. “Perfil ideal para âncora.”'),
+O('g2',15,5.6,'Pasta “Contenção”','Plano B: se a âncora acordar, ativar os Sonâmbulos. Plano C: apagar a cidade.'),
+O('g3',22,5.6,'Pasta “Vega”','A Dra. Vega tentou cancelar o projeto três vezes. Foi substituída. Depois, trancada com ele.'),
+O('g4',10,11.2,'Gaveta do prefeito','',{p:'code',code:'0001',f:'vkey',lr:0,rq:'r0001',rm:'Gaveta com quatro dígitos. Preciso do número do primeiro receptor.',ok:'Dentro, o cartão da Dra. Vega: “Núcleo da Âncora — subsolo”.',it:['Cartão da Dra. Vega','key','Abre o Núcleo da Âncora no distrito subterrâneo.']}),
+O('g5',21,11.8,'Retrato rasgado','Um retrato de Teles com uma criança no colo. O rosto da criança foi arrancado. Atrás: “Me perdoe, Alex”.'),
+O('g6',14,13.5,'Declaração do prefeito','“Assinei por medo. A cidade inteira assinou por esperança. Nenhum de nós leu até o fim.”')]},
+v:{n:'Núcleo da Âncora',w:30,h:20,f:['#12171f','#151b24'],wl:'#1c2430',dk:.9,sp:.9,mo:36,sx:15,sy:14,
+so:[[12,6,6,4,'fount'],[4,3,4,3,'mach'],[22,3,4,3,'mach'],[4,12,2,4,'pil'],[24,12,2,4,'pil']],
+lm:[[15,12],[8,8],[22,8]],ex:[[14,17,2,1,'u',18,22]],np:[],
+ob:[O('v1',15,11.3,'Cadeira da Âncora','Uma cadeira com o seu nome. Dos braços saem fios que sobem pelo teto e se espalham por toda a cidade. Está quente.'),
+O('v2',6,7.2,'Painel de sinal','O sinal não nasce de uma máquina. A âncora é a memória de Alex aos seis anos, dormindo.'),
+O('v3',24,7.2,'Registros de Alex','Toda noite desde 1998, Alex sonhou a mesma cidade e acordou sem lembrar. A memória volta agora, inteira.',{f:'conkey',tr:1,it:['Memória de Alex','q','Fragmento recuperado. Reforça a chance de acordar a cidade.'],th:'Eu consigo lembrar. Posso decidir com consciência.'}),
+O('v4',9,14,'Bilhete da Dra. Vega','“Se chegou até aqui, você pode escolher. Qualquer final dói. Escolha o que consegue carregar.”'),
+O('v5',21,14.5,'Berço de metal','Um berço de hospital com a pulseira: “A. Moreira — 06/12/1992”.')]}};
+for(const k in ANX)MAPS[k]=ANX[k];
+MAPS.s.ex.push([17,19,2,1,'a',6,14,['mail'],'A porta está trancada. A correspondência da rua deve ter o endereço.']);
+MAPS.q.ex.push([9,5,3,2,'b',4,9,['ironkey'],'Uma grade de ferro tranca a passagem sob o coreto. Preciso de uma chave de ferro.']);
+MAPS.t.ex.push([19,16,2,1,'c',5,12,['cellar'],'Um alçapão com cadeado. Preciso da chave do porão.']);
+MAPS.e.ex.push([20,19,2,1,'d',4,14,['fieldradio'],'Porta de metal sem maçaneta, zumbindo baixinho. Um rádio de campo talvez a abra.']);
+MAPS.n.ex.push([18,21,2,1,'f',4,12,['card'],'Porta de manutenção com leitor de cartão.']);
+MAPS.h.ex.push([44,25,2,1,'g',4,12,['tkey','zerotape'],'Porta lacrada com fechadura da prefeitura e leitor de fitas. Preciso da chave do prefeito e de uma fita da Turma Zero.']);
+MAPS.u.ex.push([18,25,2,1,'v',15,14,['vkey'],'Porta blindada: “NÚCLEO DA ÂNCORA — cartão da Dra. Vega”.']);
+const PQL=[['ironkey','Chave de ferro','Bairro: a caixa de correio dá o endereço de uma casa ao sul.'],['cellar','Chave do porão','Praça: uma grade sob o coreto, entre as lojas. Precisa da chave de ferro.'],['fieldradio','Rádio de campo','Mercadinho: o alçapão entre as prateleiras leva ao porão.'],['zerotape','Fita da Turma Zero','Escola: porta de metal ao sul do corredor. Precisa do rádio.'],['tkey','Chave do prefeito','Estação: porta de manutenção na plataforma sul. Precisa do cartão de acesso.'],['vkey','Cartão da Dra. Vega','Prefeitura: porta lacrada ao sul. Precisa da chave do prefeito e da fita.'],['conkey','Memória de Alex','Subterrâneo: porta blindada no corredor sul. Precisa do cartão da Dra. Vega.']];
+const PQ=()=>{let h=1;return PQL.map(([f,n,t])=>{const d=!!G.F[f],s='<p>'+(d?'✔ ':'○ ')+n+(!d&&h?'<br><small>'+t+'</small>':'')+'</p>';if(!d)h=0;return s}).join('')};
+const MO=Object.keys(MAPS);let OBJ=[];
+MO.forEach(id=>{const m=MAPS[id];m.id=id;m.sol=m.so.map(([x,y,w,h,t,gt])=>({x:x*T,y:y*T,w:w*T,h:h*T,t,g:gt}));m.sol.push({x:0,y:(m.h-1)*T,w:m.w*T,h:T,t:'inv'});m.ex=m.ex.map(e=>({x:e[0]*T,y:e[1]*T,w:e[2]*T,h:e[3]*T,to:e[4],tx:e[5],ty:e[6],fl:e[7],msg:e[8]}));m.ob.forEach(o=>{o.m=id;o.px=o.x*T;o.py=o.y*T;OBJ.push(o)})});
+/* ===== ESTADO ===== */
+let G=null,mode='title',cam={x:0,y:0,z:1},P={x:0,y:0,f:0,t:0,mv:0,run:0},kd={},J={x:0,y:0},tR=0,pend=[],ten=0,evT=14,lastEv=[],CR={},BG={},SP={},fade=0,fadeCb=null,shake=0,flash=0,lo=0,shd=null,sbT=0,exCd=0,rain=[],dust=[],cine=null,nearI=null,stam=100,tired=0,tcl=0,pcl=0;
+const mapOf=()=>MAPS[G.m];
+const newG=()=>({ch:0,m:'s',x:4*T,y:10.5*T,bat:100,F:{},I:[],K:{},D:{},tr:0,vis:{s:1},log:['23:47 — Você chegou a Santa Aurora.'],th:[],mem:[],q:{},min:1427,vi:0,ct:{},t0:Date.now()});
+function setF(f){G.F[f]=1}
+function hasI(n){return G.I.some(i=>i.n===n)}
+function addI(a){if(!hasI(a[0])){G.I.push({n:a[0],c:a[1],d:a[2]});A.sfx('pick');addLog('Item: '+a[0])}}
+function addLog(s){G.log.unshift(clock()+' — '+s)}
+const clock=()=>{const m=Math.floor(G.min)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const cls=()=>OBJ.filter(o=>o.c&&G.D[o.id]).length;
+/* ===== SPRITES (spritesheet 5 quadros x 4 direções) ===== */
+function sheet(p){const c=mk(80,96),x=c.getContext('2d');for(let d=0;d<4;d++)for(let f=0;f<5;f++){const ox=f*16,oy=d*24,F=(co,a,b,w,h)=>{x.fillStyle=co;x.fillRect(ox+a,oy+b,w,h)};const L=f==1?1:f==2?-1:0,dy=f==4?3:0;
+F(p[3],4,16+dy,3,7-dy-(L>0?1:0));F(p[3],9,16+dy,3,7-dy-(L<0?1:0));F('#0c0c10',4,23-(L>0?1:0),3,1);F('#0c0c10',9,23-(L<0?1:0),3,1);
+F(p[2],3,9+dy,10,8);F('rgba(0,0,0,.25)',3,15+dy,10,1);
+if(f==3){F(p[2],1,3,2,7);F(p[2],13,3,2,7);F(p[0],1,2,2,2);F(p[0],13,2,2,2)}else{F(p[2],1,10+dy,2,6+L);F(p[2],13,10+dy,2,6-L);F(p[0],1,16+dy+L,2,2);F(p[0],13,16+dy-L,2,2)}
+F(p[0],4,1+dy,8,8);F(p[1],4,1+dy,8,3);if(d==1)F(p[1],4,1+dy,8,8);if(d==0){F('#0d0d12',6,5+dy,1,2);F('#0d0d12',9,5+dy,1,2)}if(d==2)F('#0d0d12',5,5+dy,1,2);if(d==3)F('#0d0d12',10,5+dy,1,2);if(f==3&&d!=1)F('#0d0d12',7,7,2,2)}return c}
+function sprites(){for(const k in PAL)SP[k]=sheet(PAL[k])}
+const spr=(k,f,d,x,y)=>g.drawImage(SP[k],f*16,d*24,16,24,Math.round(x-8),Math.round(y-22),16,24);
+/* ===== CENÁRIOS PRÉ-RENDERIZADOS ===== */
+function drawS(x,s,r){const{x:a,y:b,w,h,t}=s,F=(c,p,q,u,v)=>{x.fillStyle=c;x.fillRect(a+p,b+q,u,v)};if(t==='inv')return;F('rgba(0,0,0,.35)',3,h-1,w,5);
+if(t==='bld'){F(['#2a3340','#2e3a34','#3a3236','#2c3a44'][(a/T|0)%4],0,0,w,h);F('#151a22',0,0,w,10);F('rgba(255,255,255,.05)',0,10,w,2);for(let j=18;j<h-24;j+=22)for(let i=8;i<w-14;i+=20){F('#0a0e14',i,j,12,14);F(r()<.35?'#b99a52':'#1f3340',i+1,j+1,10,12);F('#0a0e14',i+5,j+1,1,12)}F('#1a120e',w/2-7,h-20,14,20);F('#7a6a44',w/2+3,h-10,2,2)}
+else if(t==='car'){const c=['#4a3036','#2f4a52','#4a4a38'][(a/T|0)%3];F(c,0,5,w,h-5);F('#1b2128',6,0,w-12,h-4);F('#0e1a22',8,2,w-16,h-9);F('#0c0c10',4,h-3,7,4);F('#0c0c10',w-11,h-3,7,4);F('#cfc79a',w-3,7,3,3)}
+else if(t==='shelf'){F('#2b2f36',0,0,w,h);for(let i=0;i<w;i+=5)for(let j=3;j<h-2;j+=8)F(['#6a4a3a','#3a5a6a','#7a7040','#5a3a5a'][(r()*4)|0],i+1,j,4,6)}
+else if(t==='tree'){F('#2a1f18',w/2-2,h-9,4,9);x.fillStyle='#1d3a2c';for(const[p,q,u]of[[w/2,10,11],[w/2-7,16,8],[w/2+7,16,8]]){x.beginPath();x.arc(a+p,b+q,u,0,7);x.fill()}}
+else if(t==='bench'){F('#3a2c20',0,3,w,6);F('#22190f',2,9,2,5);F('#22190f',w-4,9,2,5)}
+else if(t==='fount'){F('#4b5661',0,0,w,h);F('#1c3a4b',3,3,w-6,h-6);F('#6a7882',w/2-4,h/2-4,8,8)}
+else if(t==='desk'){F('#3d2f24',0,0,w,h);F('#54422f',0,0,w,4);F('#1a1816',w/2-6,6,12,6)}
+else if(t==='pil'){F('#3a4450',0,0,w,h);F('#566270',0,0,3,h);if(w<40&&h>70){x.fillStyle='#cfd6d2';x.beginPath();x.arc(a+w/2,b+14,10,0,7);x.fill();F('#121820',w/2,6,1,8);F('#121820',w/2,14,6,1)}}
+else if(t==='mach'){F('#26303a',0,0,w,h);F('#0e1218',4,4,w-8,h/2-2);F('#3a4a58',0,h-6,w,6)}
+else if(t==='train'){F('#2c3840',0,0,w,h);for(let i=8;i<w-10;i+=22){F('#0e1a22',i,6,14,10);F(r()<.4?'#8a7a46':'#1a2a34',i+1,7,12,8)}F('#6a2a2a',0,h-10,w,3)}
+else if(t==='fridge'){F('#3a4852',0,0,w,h);for(let i=2;i<w-4;i+=16){F('#8fb0c0',i,3,13,h-6);F('rgba(0,0,0,.35)',i,3,13,h-6)}}
+else{F('#222b34',0,0,w,h);F('#3a4755',0,0,w,3)}}
+function bake(id){const m=MAPS[id],W=m.w*T,H=m.h*T,c=mk(W,H),x=c.getContext('2d'),r=RNG(id.charCodeAt(0)*77),F=(co,a,b,w,h)=>{x.fillStyle=co;x.fillRect(a,b,w,h)};
+for(let ty=2;ty<m.h;ty++)for(let tx=0;tx<m.w;tx++)F((tx+ty)%2?m.f[0]:m.f[1],tx*T,ty*T,T,T);
+for(let i=0;i<W*H/80;i++)F('rgba(255,255,255,.04)',r()*W,2*T+r()*(H-2*T),1,1);
+if(id==='s'){F('#10161d',0,8*T,W,6*T);for(let i=0;i<W;i+=24)F('#56626c',i,11*T,12,2);F('#2b3a44',0,8*T-3,W,3);F('#2b3a44',0,14*T,W,3)}
+if(id==='n'){F('#161a1f',0,14*T,W,6*T);for(let i=0;i<W;i+=8){F('#2a2218',i,15*T,3,4*T)}F('#6a7580',0,15*T+4,W,2);F('#6a7580',0,19*T-6,W,2);F('#bba040',0,14*T+2,W,2)}
+F(m.wl,0,0,W,2*T);for(let i=0;i<W;i+=T)F('rgba(0,0,0,.2)',i,0,1,2*T);for(let j=0;j<2*T;j+=8)F('rgba(0,0,0,.2)',0,j,W,1);F('rgba(0,0,0,.5)',0,2*T-4,W,4);
+for(let i=3;i<m.w-3;i+=7){F('#0a0f16',i*T,5,24,18);F(r()<.5?'#2f4a55':'#3b3a2c',i*T+2,7,20,14);F('#0a0f16',i*T+11,7,2,14)}
+if(m.out||id==='u')for(let i=0;i<16;i++){x.fillStyle='rgba(120,165,195,.1)';x.beginPath();x.ellipse(r()*W,3*T+r()*(H-3*T),14+r()*18,3+r()*3,0,0,7);x.fill()}
+m.lm.forEach(([a,b])=>{x.fillStyle='rgba(230,215,150,.07)';x.beginPath();x.ellipse(a*T,b*T+4,26,7,0,0,7);x.fill()});
+m.sol.forEach(s=>drawS(x,s,r));
+m.lm.forEach(([a,b])=>{F('#2a323a',a*T-1,b*T-26,2,26);F('#d0c890',a*T-4,b*T-29,8,3);F('rgba(0,0,0,.3)',a*T-3,b*T-1,6,2)});
+m.ex.forEach(e=>{F('#07090d',e.x,e.y,e.w,e.h);F('#3a4a58',e.x,e.y,e.w,2);F('#3a4a58',e.x,e.y+e.h-2,e.w,2);x.fillStyle='#51697a';x.font='12px monospace';x.fillText(e.h<2*T?'▣':e.x<T?'◀':'▶',e.x+e.w/2-5,e.y+e.h/2+4)});
+return c}
+/* ===== COLISÃO ===== */
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const exOpen=e=>!e.fl||e.fl.every(f=>G.F[f]);
+function blk(x,y){const m=mapOf(),b={x:x-4,y:y-3,w:8,h:5};if(x<6||x>m.w*T-6||y<2*T+6||y>m.h*T-3)return 1;
+for(const s of m.sol){if(s.g&&G.F[s.g])continue;if(hit(b,s))return 1}for(const e of m.ex)if(!exOpen(e)&&hit(b,e))return 1;for(const n of npcs())if(Math.hypot(x-n.x,y-n.y)<10)return 1;return 0}
+const npcs=()=>(mapOf().np||[]).map(n=>({id:n[0],x:n[1]*T,y:n[2]*T}));
+function unstick(){if(!blk(P.x,P.y))return;for(let r=4;r<200;r+=4)for(let a=0;a<6.3;a+=.5){const x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(!blk(x,y)){P.x=x;P.y=y;return}}}
+/* ===== CRIATURA (IA por estados) ===== */
+function creature(){const m=mapOf();if(!m.cr||G.ch<3)return null;if(!CR[m.id]){const w=m.cr.map(p=>({x:p[0]*T,y:p[1]*T}));CR[m.id]={x:w[0].x,y:w[0].y,hx:w[0].x,hy:w[0].y,st:'pat',w,i:0,t:0,tx:0,ty:0}}return CR[m.id]}
+function aiUpd(c,dt){const d=Math.hypot(P.x-c.x,P.y-c.y),noise=(P.mv?(P.run?150:80):26)*(G.fl?1.35:1),sight=G.fl?100:55,quiet=!P.mv&&!G.fl;
+const go=(x,y,s)=>{const a=Math.atan2(y-c.y,x-c.x),dd=Math.hypot(x-c.x,y-c.y);if(dd<3)return 1;c.x+=Math.cos(a)*s*dt;c.y+=Math.sin(a)*s*dt;c.f=Math.cos(a)>0?3:2;return 0};
+c.t+=dt;
+if(c.st!=='chase'&&d<sight*(quiet?.6:1)){c.st='chase';c.t=0;if(!G.ct.cr){G.ct.cr=1;cineGo([{t:'Algo alto e pálido caminha entre os móveis. Não tem olhos. Escuta.',x:c.x,y:c.y,z:2},{t:'Ele não é o fim do mundo. Só reage ao que você faz. Fique quieto. Apague a luz.',x:P.x,y:P.y,z:1.6}])}A.sfx('whisper')}
+else if((c.st==='pat'||c.st==='obs')&&d<noise){c.st='inv';c.tx=P.x;c.ty=P.y;c.t=0}
+if(c.st==='pat'){const w=c.w[c.i];if(go(w.x,w.y,22)){c.st='obs';c.t=0}}
+else if(c.st==='obs'){if(c.t>1.8){c.i=(c.i+1)%c.w.length;c.st='pat'}}
+else if(c.st==='inv'){if(d<noise*.9){c.tx=P.x;c.ty=P.y}if(go(c.tx,c.ty,34)){c.st='seek';c.t=0}}
+else if(c.st==='seek'){if(c.t>3.5){c.st='lost';c.t=0}}
+else if(c.st==='lost'){if(c.t>1.2)c.st='ret'}
+else if(c.st==='ret'){if(go(c.hx,c.hy,24))c.st='pat'}
+else if(c.st==='chase'){if(d>sight*1.9&&c.t>1.5){c.st='seek';c.t=0}else if(d<9){caught()}else go(P.x,P.y,P.run?50:44)}
+}
+function caught(){const c=creature();c.st='ret';c.x=c.hx;c.y=c.hy;shake=.7;A.sfx('scare');if(!S.fl)flash=.6;G.bat=Math.max(0,G.bat-10);const m=mapOf();P.x=m.sx*T;P.y=m.sy*T;unstick();sub('Você perde os sentidos por um instante e acorda onde começou.',4500);addLog('A criatura me encontrou. Perdi tempo e bateria.')}
+/* ===== EVENTOS DE TENSÃO ===== */
+function sub(t,ms=3800){G.sb=t;sbT=ms/1000}
+function fire(){const m=mapOf();const opts=['flick','phone','whisper','shadow','door','steps'];let k;for(let i=0;i<8;i++){k=opts[(Math.random()*opts.length)|0];if(!lastEv.includes(k))break}lastEv.push(k);if(lastEv.length>2)lastEv.shift();
+for(const[f,mp,t]of CT)if(G.F[f]&&m.id===mp&&!G.ct[f]){G.ct[f]=1;sub(t,4500);A.sfx('door');return}
+if(k==='flick'){lo=S.fl?.9:.7;A.sfx('buzz')}else if(k==='phone'){A.sfx('phone');sub('Um telefone toca onde não há telefone.')}
+else if(k==='whisper'){const v=VOICES.filter(v=>v[0]<=G.ch);const e=v[G.vi++%v.length];A.sfx('whisper');sub(e[1],4500)}
+else if(k==='shadow'){const a=Math.random()*6.28;shd={x:P.x+Math.cos(a)*110,y:P.y+Math.sin(a)*70,t:2};A.sfx('whisper')}
+else if(k==='door'){A.sfx('door');sub('Uma porta bate em algum lugar atrás de você.')}else{for(let i=0;i<5;i++)setTimeout(()=>A.sfx('step'),i*420);sub('Passos descalços no andar de cima.')}}
+/* ===== CUTSCENES ===== */
+function cineGo(l,cb){A.sfx('swoosh');cine={l,i:0,t:0,bar:0,cb,end:0};mode='cine';$('hud').classList.add('hid');$('pr').classList.add('hid')}
+function cineNext(){if(!cine)return;A.sfx('adv');cine.i++;cine.t=0;if(cine.i>=cine.l.length)cine.end=1}
+function cineStop(){const cb=cine&&cine.cb;cine=null;mode='play';$('hud').classList.remove('hid');cb&&cb()}
+function chapIntro(n){A.sfx('chap');const c=CH[n];cineGo([{t:'CAPÍTULO '+(n+1)+' — '+c[0].toUpperCase(),d:3,x:P.x,y:P.y,z:1.4},{t:c[1],d:4.5,x:P.x,y:P.y-20,z:1.9}]);addLog('Capítulo '+(n+1)+': '+c[0]);S.max=Math.max(S.max,n);saveS()}
+function checkCh(){while(G.ch<9&&CH[G.ch][3].every(f=>G.F[f])){G.ch++;const n=G.ch;pend.push(()=>chapIntro(n));autosave()}}
+const SC={clue:[{t:'Um bilhete molhado, escrito por alguém que previu o relógio parar.',z:2.2},{t:'Alguém queria que eu chegasse até aqui. Ou queria que eu não chegasse.',z:1.6}],
+sup:[{t:'Na tela, a rua é a mesma. Mas a figura atrás de você ainda está lá.',z:2.2},{t:'As luzes da rua se apagam, uma a uma. Depois voltam. O relógio da praça bate meia-noite que não chega.',z:1.5}],
+sono:[{t:'PROJETO SONO. Sincronizar sonhos humanos por sinais eletromagnéticos. Cidade escolhida: Santa Aurora.',z:2},{t:'Algo deu errado. Os moradores passaram a compartilhar o mesmo sonho. E ninguém foi avisado.',z:1.5}],
+lab:[{t:'Atrás da porta: bancadas, câmaras de vidro, monitores acesos. Pessoas dormem em cada uma.',z:1.7}],
+truth:[{t:'Alex nunca foi um visitante. Foi o primeiro receptor, aos seis anos. O experimento começou com ele.',z:2},{t:'A cidade dorme dentro do seu sonho. Só você pode acordá-la, calá-la… ou prendê-la para sempre.',z:1.4}]};
+/* ===== INTERAÇÃO ===== */
+function nearest(){let b=null,bd=30;const m=mapOf();for(const n of npcs()){const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<bd){bd=d;b={k:'n',id:n.id,l:DL[n.id].n}}}
+for(const o of m.ob){if(o.pk&&G.D[o.id])continue;if(o.sec&&!(G.fl&&Math.hypot(P.x-o.px,P.y-o.py)<60))continue;const d=Math.hypot(P.x-o.px,P.y-o.py);if(d<bd){bd=d;b={k:'o',o,l:o.l}}}return b}
+function act(){if(mode!=='play')return;const n=nearest();if(!n){A.sfx('tick');sub('Nada para investigar aqui.',1500);return}G.inv=.6;A.sfx(n.k==='n'?'talk':'look');if(n.k==='n')return talk(n.id);examine(n.o)}
+function examine(o){if(o.rq&&!G.F[o.rq]){A.sfx('lock');say(o.l,o.rm||'Ainda não consigo usar isso.');return}
+if(o.p&&!(G.F[o.f]&&o.p!=='end')){if(o.p==='end')return endMenu();return puzzle(o)}
+if(o.rc){G.bat=100;A.sfx('rech');say(o.l,o.t);return}
+if(o.bat){G.bat=Math.min(100,G.bat+o.bat);G.D[o.id]=1;G.q.bat=(G.q.bat||0)+1;A.sfx('pick');say(o.l,o.t,null,()=>{if(G.q.bat===3&&!G.F.batq){A.sfx('ok');setF('batq');G.mem.push('Três pacotes de pilhas: a cidade parecia querer que eu continuasse acordado.');addLog('Missão secundária concluída: Luz de reserva.')}});return}
+const first=!G.D[o.id];G.D[o.id]=1;if(first){if(o.f)setF(o.f);if(o.it)addI(o.it);if(o.th)G.th.push(o.th);if(o.tr)G.tr+=o.tr;if(o.lr)(G.lr=G.lr||[]).push([o.l,o.t]);if(o.sec){A.sfx('ok');G.q.sec=(G.q.sec||0)+1;addLog('Evidência especial: '+o.l);G.th.push('Evidência: '+o.l)}else if(o.c)addLog('Pista: '+o.l)}
+say(o.l,o.p?o.ok:o.t,null,()=>{if(first){if(o.cs)cineGo(SC[o.cs]);checkCh()}})}
+function sec5(){return G.q.sec||0}
+function say(h,t,o,cb){mode='ui';$('dh').textContent=h;$('dt').textContent=t;const b=$('db');b.innerHTML='';(o||[['Continuar']]).forEach(([l,f])=>{const x=document.createElement('button');x.textContent=l;x.onclick=()=>{A.sfx('click');$('dlg').classList.add('hid');mode='play';f&&f();if(!o&&cb)cb()};b.appendChild(x)});$('dlg').classList.remove('hid');$('pr').classList.add('hid')}
+const cond=s=>!s||(s[0]==='I'?hasI(s.slice(2)):s[0]==='F'?!!G.F[s.slice(2)]:!G.F[s.slice(2)]);
+function fxs(s){(s||'').split(';').forEach(e=>{if(!e)return;if(e==='tr+')G.tr++;else if(e==='tr-')G.tr--;else if(e[0]==='F')setF(e.slice(2));else if(e[0]==='q'){A.sfx('ok');setF(e.slice(2)+'q');addLog('Nova missão: encontrar o urso de Davi.')}else if(e.startsWith('give')){G.I=G.I.filter(i=>i.n!==e.slice(5))}else if(e.startsWith('mem')){G.mem.push(e.slice(4));addLog('Memória de personagem adquirida.')}})}
+function talk(id,k){const d=DL[id];if(!G.K[id]){G.K[id]=1;addLog('Conheci '+d.n+' ('+d.r+').')}const key=k||(G.D['t'+id]?'r':'a');G.D['t'+id]=1;const nd=d[key],std=key==='a'||key==='r';
+const os=(nd.o||(std?d.a.o:[['Voltar','r']])).filter(o=>cond(o[3])).map(([l,nx,fx])=>[l,()=>{fxs(fx);if(nx)talk(id,nx);else checkCh()}]);if(std)os.push(['Encerrar conversa',()=>checkCh()]);say(d.n+' · '+d.r,nd.t,os)}
+/* ===== QUEBRA-CABEÇAS ===== */
+function puzzle(o){A.sfx('menu');mode='ui';const b=$('pb'),m=$('pm');b.innerHTML='';m.textContent='';$('ph').textContent=o.l;$('pz').classList.remove('hid');$('pr').classList.add('hid');let X=null;
+const btn=(l,f,c='')=>{const x=document.createElement('button');x.textContent=l;x.className=c;x.onclick=()=>{A.sfx('click');f()};b.appendChild(x);return x};
+const win=()=>{A.sfx('ok');$('pz').classList.add('hid');A.xg&&(A.xg.gain.value=0);mode='play';examine(o)};
+const bad=t=>{A.sfx('buzz');m.textContent=t};
+$('px').onclick=()=>{A.sfx('back');A.xg&&(A.xg.gain.value=0);$('pz').classList.add('hid');mode='play'};
+if(o.p==='radio'){$('pt').textContent='Gire o dial até a voz ficar nítida.';const r=document.createElement('input');r.type='range';r.min=800;r.max=1080;r.value=880;const d=document.createElement('div');d.className='big mono';b.append(d,r);const u=()=>{const f=r.value/10;d.textContent=f.toFixed(1)+' MHz';A.xg&&(A.xg.gain.value=cl(Math.abs(f-101.5)*.06,0,.3))};r.oninput=()=>{A.sfx('tick');u()};u();btn('Fixar frequência',()=>{Math.abs(r.value/10-101.5)<.3?win():bad('Só estática…')})}
+else if(o.p==='code'){$('pt').textContent='Toque nos dígitos para alterá-los.';const dg=o.code.split('').map(()=>0);const bs=dg.map((_,i)=>btn('0',()=>{dg[i]=(dg[i]+1)%10;bs[i].textContent=dg[i]},'big'));btn('Abrir',()=>dg.join('')===o.code?win():bad('Travado.'))}
+else if(o.p==='sw'){$('pt').textContent='Acione as alavancas na ordem correta. Um erro reinicia o painel.';let pr=0;for(let i=1;i<=o.n;i++)btn(String(i),()=>{if(i===o.seq[pr]){pr++;m.textContent='●'.repeat(pr)+'○'.repeat(o.n-pr);if(pr===o.n)win()}else{pr=0;bad('Faíscas! O painel reiniciou.')}},'big')}
+else if(o.p==='time'){$('pt').textContent='Acerte o relógio para o horário do trem.';let h=20,mi=10;const d=document.createElement('div');d.className='big mono';b.append(d);const u=()=>d.textContent=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');u();btn('Hora +',()=>{h=(h+1)%24;u()});btn('Min +',()=>{mi=(mi+1)%60;u()});btn('Min −',()=>{mi=(mi+59)%60;u()});btn('Confirmar',()=>h===23&&mi===47?win():bad('A trava não responde.'))}
+else if(o.p==='sym'){$('pt').textContent='Toque nos símbolos na ordem de ativação.';const S5=['☾ Lua','◉ Olho','✺ Espiral','△ Triângulo','✦ Estrela'],ans=[0,1,2];let q=[];S5.forEach((s,i)=>btn(s,()=>{q.push(i);m.textContent=q.map(k=>S5[k][0]).join(' ');if(q.length===3){q.join()===ans.join()?win():(q=[],bad('Sequência recusada.'))}}))}}
+/* ===== FINAIS ===== */
+function endMenu(){const os=[['O Despertar: interromper o experimento',()=>finish(G.tr>=2&&cls()>=30&&G.F.vega?'a':'c')],['A Sincronização: entrar no sonho',()=>finish('b')],['A Cidade Silenciosa: cortar o sinal',()=>finish('c')],['O Novo Ciclo: continuar o projeto',()=>finish('d')]];if(sec5()>=5)os.push(['Acordar primeiro: ouvir a gravação de Alex',()=>finish('s')]);os.push(['Ainda não',null]);say('Console central','Quatro caminhos. Cada escolha será medida por tudo o que você descobriu e por quem você ouviu.',os)}
+const EN={a:['O Despertar','Você usa o receptor para guiar o sinal de volta ao silêncio. Um a um, os moradores respiram fundo e abrem os olhos. Mara abraça o irmão. Santa Aurora amanhece.'],b:['A Sincronização','Ao se conectar, você entende: o sonho sempre foi seu. A cidade passa a acordar e dormir no seu ritmo. Você nunca mais sabe se está acordado.'],c:['A Cidade Silenciosa','O sinal morre. As luzes voltam, o rádio se cala. Mas ninguém acorda. Faltaram provas, aliados ou coragem. A cidade permanece presa, em paz e em silêncio.'],d:['O Novo Ciclo','Você deixa o projeto continuar. Amanhã os relógios marcarão 23:47 outra vez. Dessa vez, você mesmo vai se lembrar de tudo… e escolher esquecer.'],s:['Alex Acorda Primeiro','A gravação de criança toca no console: “Quando a cidade dormir, eu acordo primeiro”. Você era a chave desde o início. O sono acaba e a cidade lembra de tudo — inclusive de você.']};
+function finish(k){A.sfx('end');setF('end');checkCh();cineGo([{t:EN[k][0].toUpperCase(),d:3,z:1.6},{t:EN[k][1],d:7,z:2}],()=>{mode='end';$('en').classList.remove('hid');$('eh').textContent='Final: '+EN[k][0];$('et').textContent=EN[k][1];$('es').textContent='Pistas '+cls()+' · Evidências '+sec5()+'/5 · Decisões de confiança '+G.tr;try{localStorage.removeItem('csd2')}catch(e){}})}
+/* ===== SALVAMENTO ===== */
+function autosave(){save(1)}
+function save(q){try{const o={v:2,ch:G.ch,m:G.m,x:P.x,y:P.y,bat:G.bat,F:G.F,I:G.I,K:G.K,D:G.D,tr:G.tr,vis:G.vis,log:G.log.slice(0,80),th:G.th,mem:G.mem,q:G.q,min:G.min,vi:G.vi,ct:G.ct,lr:G.lr};const old=localStorage.getItem('csd2');if(old)localStorage.setItem('csd2b',old);localStorage.setItem('csd2',JSON.stringify(o));if(!q){A.sfx('ok');sub('Jogo salvo.',1800)}}catch(e){if(!q)sub('Não foi possível salvar.',2500)}}
+function valid(o){return o&&o.v===2&&Number.isInteger(o.ch)&&o.ch>=0&&o.ch<=9&&MAPS[o.m]&&typeof o.F==='object'&&Array.isArray(o.I)&&typeof o.x==='number'&&typeof o.y==='number'}
+function readSave(){for(const k of['csd2','csd2b']){try{const o=JSON.parse(localStorage.getItem(k));if(valid(o))return o}catch(e){}}return null}
+function load(){const o=readSave();if(!o)return 0;fade=0;fadeCb=null;G=Object.assign(newG(),o,{I:o.I.filter(i=>i&&i.n),bat:cl(+o.bat||0,0,100)});P.x=o.x;P.y=o.y;enter(G.m,P.x,P.y,1);return 1}
+/* ===== MAPAS / TRANSIÇÕES ===== */
+function enter(id,x,y,silent){G.m=id;P.x=x;P.y=y;G.vis[id]=(G.vis[id]||0)+1;if(!BG[id])BG[id]=bake(id);unstick();cam.x=P.x;cam.y=P.y;creature();exCd=.8;const m=mapOf();dust=[];for(let i=0;i<28;i++)dust.push({x:Math.random()*VW,y:Math.random()*VH,v:Math.random()*6+2});if(!silent){addLog('Cheguei em: '+m.n);autosave()}}
+function go(e){if(fade)return;fade=.01;fadeCb=()=>enter(e.to,e.tx*T,e.ty*T)}
+/* ===== ATUALIZAÇÃO ===== */
+function upd(dt){if(fade){if(fadeCb){fade+=dt*3.5;if(fade>=1){fade=1;const cb=fadeCb;fadeCb=null;cb()}}else{fade-=dt*3.5;if(fade<=0)fade=0}}
+if(sbT>0)sbT-=dt;shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt);lo=Math.max(0,lo-dt);if(G.inv>0)G.inv-=dt;if(shd){shd.t-=dt;if(shd.t<=0||Math.hypot(P.x-shd.x,P.y-shd.y)<45)shd=null}
+if(mode==='cine'){const c=cine;c.bar=Math.min(1,c.bar+dt*2);c.t+=dt;const l=c.l[Math.min(c.i,c.l.length-1)];if(!c.end&&c.t>(l.d||4.2))cineNext();if(c.end){c.bar-=dt*4;if(c.bar<=0){cineStop()}else c.bar=Math.max(0,c.bar)}const tx=l.x??P.x,ty=l.y??P.y;cam.x+=(tx-cam.x)*dt*1.2;cam.y+=(ty-cam.y)*dt*1.2;cam.z+=((c.end?1:l.z||1.4)-cam.z)*dt*1.2;return}
+cam.z+=(1-cam.z)*dt*3;if(mode!=='play'){if(mode==='title'){cam.x=300+Math.sin(performance.now()/9000)*120;cam.y=170}return}
+cam.x+=(P.x-cam.x)*Math.min(1,dt*8);cam.y+=(P.y-cam.y)*Math.min(1,dt*8);
+if(pend.length&&!fade){pend.shift()();return}
+const m=mapOf();let dx=(kd.d||kd.arrowright?1:0)-(kd.a||kd.arrowleft?1:0)+J.x,dy=(kd.s||kd.arrowdown?1:0)-(kd.w||kd.arrowup?1:0)+J.y;const l=Math.hypot(dx,dy);P.mv=l>.15&&!fade;
+const wantRun=(kd.shift||tR)&&P.mv;if(tired&&stam>30)tired=0;P.run=wantRun&&!tired&&stam>0;if(P.run){stam-=25*dt;if(stam<=0){stam=0;tired=1;A.sfx('breath')}}else stam=Math.min(100,stam+14*dt);
+if(P.mv){const sp=(P.run?88:52)*S.sens*m.sp*dt/Math.max(1,l);const nx=P.x+dx*sp,ny=P.y+dy*sp;if(!blk(nx,P.y))P.x=nx;if(!blk(P.x,ny))P.y=ny;P.f=Math.abs(dx)>Math.abs(dy)?(dx>0?3:2):(dy>0?0:1);P.t+=dt;pcl-=dt*(P.run?2:1);if(pcl<=0){pcl=.34;A.sfx('step')}}else P.t+=dt*.6;
+if(G.fl&&G.bat>0){G.bat=Math.max(0,G.bat-dt*.35);if(!G.bat){G.fl=0;A.sfx('buzz');sub('A lanterna apagou. Procure pilhas ou uma tomada.',3000)}}
+G.min+=dt/6;
+if(exCd>0)exCd-=dt;else if(!fade){const b={x:P.x-4,y:P.y-3,w:8,h:5};for(const e of m.ex){if(hit(b,{x:e.x-3,y:e.y-3,w:e.w+6,h:e.h+6})){if(exOpen(e)){go(e);A.sfx('door')}else{A.sfx('lock');sub(e.msg||'Trancado.',2500);exCd=1.5}}}}
+const c=creature();if(c){aiUpd(c,dt);tcl-=dt}
+let tg=.08+G.ch*.045+(m.dk>.85?.12:0);if(c)tg=c.st==='chase'?1:c.st==='inv'||c.st==='seek'?.7:tg+.15;ten+=(tg-ten)*dt*.6;
+evT-=dt*(1+ten);if(evT<=0){evT=Math.max(7,16+Math.random()*16-ten*10);fire()}
+A.mood(m.mo,m.out,ten);
+nearI=nearest();const pr=$('pr');if(nearI){pr.textContent='[E] '+nearI.l;pr.classList.remove('hid')}else pr.classList.add('hid');
+const rem=m.ex.length;void rem;
+if(G.min%1440<5&&false)0}
+/* ===== RENDER ===== */
+const L1=(()=>{const c=mk(128,128),x=c.getContext('2d'),r=x.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.5,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,128,128);return c})();
+const L2=(()=>{const c=mk(128,128),x=c.getContext('2d'),r=x.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,220,150,.3)');r.addColorStop(1,'rgba(255,220,150,0)');x.fillStyle=r;x.fillRect(0,0,128,128);return c})();
+for(let i=0;i<90;i++)rain.push({x:Math.random()*VW,y:Math.random()*VH,v:180+Math.random()*120});
+function render(t){const m=mapOf?G&&MAPS[G.m]:null;const mm=G?mapOf():MAPS.s;if(!G){G=newG();enter('s',300,170,1);G.fl=0}
+const id=mm.id,W=mm.w*T,H=mm.h*T,z=cam.z;let cx=cl(cam.x,VW/2/z,Math.max(VW/2/z,W-VW/2/z)),cy=cl(cam.y,VH/2/z,Math.max(VH/2/z,H-VH/2/z));if(W<VW/z)cx=W/2;if(H<VH/z)cy=H/2;
+const sx=(S.fx?0:shake*(Math.random()-.5)*6);g.fillStyle='#000';g.fillRect(0,0,VW,VH);g.save();g.translate(Math.round(VW/2-cx*z+sx),Math.round(VH/2-cy*z));g.scale(z,z);
+g.drawImage(BG[id],0,0);const ms=t/1000;
+for(const s of mm.sol){if(s.t==='fount'){g.strokeStyle='rgba(150,200,220,.35)';for(let k=0;k<3;k++){g.beginPath();g.arc(s.x+s.w/2,s.y+s.h/2,6+((ms*8+k*6)%18),0,7);g.stroke()}}if(s.t==='mach'){for(let k=0;k<3;k++){g.fillStyle=(Math.sin(ms*3+k+s.x)>0)?'#7fd6a0':'#a33b3b';g.fillRect(s.x+6+k*8,s.y+h2(s),3,3)}}
+if(s.t==='pil'&&s.w<40&&s.h>70){g.strokeStyle='#121820';g.beginPath();g.moveTo(s.x+s.w/2,s.y+14);g.lineTo(s.x+s.w/2+Math.cos(ms/60)*6,s.y+14+Math.sin(ms/60)*6);g.stroke()}}
+if(G.vis[id]>1){g.fillStyle='rgba(150,40,40,.55)';g.font='9px monospace';g.fillText('NÃO ACORDE',(id.charCodeAt(0)*13%(W-90))+10,22)}
+const ents=[];
+for(const o of mm.ob){if(o.pk&&G.D[o.id])continue;if(o.tv){g.fillStyle=Math.random()<.1?'#9fc4d8':'#3a6a86';g.fillRect(o.px-5,o.py-4,10,7)}
+const d=Math.hypot(P.x-o.px,P.y-o.py);if(!G.D[o.id]&&!(o.rq&&!G.F[o.rq])&&(o.sec?(G.fl&&d<70):d<90)){g.fillStyle='rgba(230,220,160,'+(.5+.4*Math.sin(ms*4))+')';g.fillRect(o.px-1,o.py-14+Math.sin(ms*3)*2,3,3)}
+if(o.sec&&!G.D[o.id]&&G.fl&&d<70){g.fillStyle='#c9b46a';g.fillRect(o.px-3,o.py-3,6,6)}else if(!o.sec&&(o.pk&&!G.D[o.id]))ents.push(0)}
+for(const n of npcs())ents.push({y:n.y,f:()=>{const b=Math.sin(ms*2+n.x)*.6;g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(n.x,n.y,6,2.5,0,0,7);g.fill();spr(n.id,0,Math.hypot(P.x-n.x,P.y-n.y)<90?(P.x<n.x?2:3):0,n.x,n.y+b)}});
+const c=creature();if(c)ents.push({y:c.y,f:()=>drawCr(c,ms)});
+ents.push({y:P.y,f:()=>{g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(P.x,P.y,6,2.5,0,0,7);g.fill();let f=0;if(G.inv>0)f=4;else if(P.mv)f=1+(Math.floor(P.t*(P.run?12:8))%2);const bob=!P.mv&&G.inv<=0?Math.sin(ms*2)*.5:0;spr('alex',f,P.f,P.x,P.y+bob)}});
+ents.filter(e=>e&&e.f).sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+if(shd){g.fillStyle='rgba(2,3,6,'+Math.min(.85,shd.t)+')';g.fillRect(shd.x-4,shd.y-26,8,26);g.fillRect(shd.x-2,shd.y-30,5,5)}
+g.restore();
+const S2=p=>[(p.x-cx)*z+VW/2,(p.y-cy)*z+VH/2];
+/* partículas */
+if(!S.fx){if(mm.out){g.strokeStyle='rgba(170,200,220,.3)';g.beginPath();for(const r of rain){r.y+=r.v/60;r.x-=1;if(r.y>VH){r.y=-6;r.x=Math.random()*VW}g.moveTo(r.x,r.y);g.lineTo(r.x-1,r.y+5)}g.stroke()}else{g.fillStyle='rgba(200,210,200,.18)';for(const d of dust){d.y-=d.v/120;d.x+=Math.sin(ms+d.v)*.1;if(d.y<0)d.y=VH;g.fillRect(d.x,d.y,1,1)}}
+g.globalAlpha=.07;for(let k=0;k<3;k++){g.fillStyle='#8aa5b0';g.fillRect(((ms*(6+k*3)+k*200)%(VW+300))-300,60+k*70,300,50)}g.globalAlpha=1}
+/* iluminação dinâmica */
+const dark=cl(mm.dk+(lo>0?.2:0)-(G.m&&lo>0&&S.fl?.12:0),0,.97);lg.globalCompositeOperation='source-over';lg.clearRect(0,0,VW,VH);lg.fillStyle='rgba(3,6,14,'+dark+')';lg.fillRect(0,0,VW,VH);lg.globalCompositeOperation='destination-out';
+const pp=S2(P);const lamp=(p,r,a)=>{lg.globalAlpha=a;lg.drawImage(L1,p[0]-r,p[1]-r,r*2,r*2)};
+if(lo<=0)mm.lm.forEach(([a,b])=>{const p=S2({x:a*T,y:b*T-26});lamp(p,70*z,.9*(.85+.15*Math.sin(ms*7+a)))});
+for(const o of mm.ob)if(o.tv){lamp(S2({x:o.px,y:o.py}),34*z,.7)}
+lamp(pp,32*z,.75);const fl=G.fl&&G.bat>0&&!(G.bat<15&&Math.random()<.08);if(fl){const dv=[[0,1],[0,-1],[-1,0],[1,0]][P.f];lamp([pp[0]+dv[0]*34*z,pp[1]-10*z+dv[1]*34*z],100*z,1)}
+lg.globalAlpha=1;g.drawImage(lt,0,0);
+g.globalCompositeOperation='lighter';if(lo<=0)mm.lm.forEach(([a,b])=>{const p=S2({x:a*T,y:b*T-26});g.drawImage(L2,p[0]-60*z,p[1]-60*z,120*z,120*z)});g.globalCompositeOperation='source-over';
+const vg=g.createRadialGradient(VW/2,VH/2,VH*.35,VW/2,VH/2,VW*.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,6,'+(.6+ten*.25)+')');g.fillStyle=vg;g.fillRect(0,0,VW,VH);
+if(ten>.5&&!S.fx){g.fillStyle='rgba(120,20,20,'+(ten-.5)*.12+')';g.fillRect(0,0,VW,VH)}
+if(flash>0){g.fillStyle='rgba(180,30,30,'+flash+')';g.fillRect(0,0,VW,VH)}
+if(fade){g.fillStyle='rgba(0,0,0,'+Math.min(1,fade)+')';g.fillRect(0,0,VW,VH)}
+if(mode==='cine'&&cine){const bh=34*cine.bar;g.fillStyle='#000';g.fillRect(0,0,VW,bh);g.fillRect(0,VH-bh,VW,bh);const l=cine.l[Math.min(cine.i,cine.l.length-1)];g.fillStyle='rgba(235,230,210,'+Math.min(1,cine.t*1.5)+')';g.font='italic 11px Georgia';g.textAlign='center';wrap(l.t,VW-60).forEach((s,i)=>g.fillText(s,VW/2,VH-bh+14+i*13));g.textAlign='left';g.font='8px monospace';g.fillStyle='#667';g.fillText('Enter: avançar · Esc: pular',6,VH-4)}
+if(mode==='play'){$('tm').innerHTML=clock()+' · <b>'+mm.n+'</b>';$('ob').textContent='▸ '+CH[G.ch][2];$('bt').style.width=G.bat+'%';$('st').style.width=stam+'%'}
+const sbe=$('sb');sbe.textContent=(S.sub&&sbT>0&&mode!=='cine')?G.sb:''}
+const h2=s=>s.h-6;
+function wrap(t,w){g.font='italic 11px Georgia';const ws=t.split(' ');let l='',o=[];for(const x of ws){if(g.measureText(l+x).width>w){o.push(l);l=''}l+=x+' '}o.push(l);return o}
+function drawCr(c,ms){const x=c.x,y=c.y,s=Math.sin(ms*(c.st==='chase'?9:3))*(c.st==='obs'?.3:1.2);g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(x,y,7,3,0,0,7);g.fill();g.fillStyle='#b9c0bd';g.fillRect(x-4+s,y-30,8,18);g.fillRect(x-3-s,y-14,2,14);g.fillRect(x+1+s,y-14,2,14);g.fillRect(x-7+s,y-28,2,20);g.fillRect(x+5+s,y-28,2,20);g.fillRect(x-4+s*.6,y-38,8,9);g.fillStyle='#050505';g.fillRect(x-3+s*.6,y-35,2,3);g.fillRect(x+1+s*.6,y-35,2,3);if(c.st==='chase'){g.fillStyle='#a33b3b';g.fillRect(x-1+s*.6,y-31,2,1)}}
+/* ===== MENUS ===== */
+const TABS=[['inv','Inventário'],['dia','Diário'],['mis','Missões'],['map','Mapa'],['cfg','Configurações'],['pau','Pausa']];
+function menu(tab){if(mode!=='play'&&mode!=='menu')return;A.sfx(mode==='play'?'menu':'click');mode='menu';$('mn').classList.remove('hid');$('pr').classList.add('hid');const t=$('mt');t.innerHTML='';TABS.forEach(([k,l])=>{const d=document.createElement('span');d.className='tab'+(k===tab?' on':'');d.textContent=l;d.onclick=()=>menu(k);t.appendChild(d)});const b=$('mb');let h='';
+if(tab==='inv'){const cats={doc:'Documentos',key:'Chaves',tool:'Ferramentas',q:'Objetos de missão'};h+='<p class="mono">Bateria: '+Math.round(G.bat)+'% · Lanterna: '+(G.fl?'ligada':'desligada')+'</p>';for(const k in cats){const it=G.I.filter(i=>i.c===k);if(it.length)h+='<h2>'+cats[k]+'</h2>'+it.map(i=>'<p><b>'+i.n+'</b><br><small>'+i.d+'</small></p>').join('')}if(!G.I.length)h+='<p class="mu">Nenhum item ainda.</p>'}
+else if(tab==='dia'){h+='<h2>Personagens conhecidos</h2><p>'+(Object.keys(G.K).map(k=>DL[k].n+' ('+DL[k].r+')').join(' · ')||'Ninguém ainda.')+'</p><h2>Teorias de Alex</h2>'+(G.th.map(x=>'<p>• '+x+'</p>').join('')||'<p class="mu">Sem teorias.</p>')+(G.mem.length?'<h2>Memórias</h2>'+G.mem.map(x=>'<p>• '+x+'</p>').join(''):'')+(G.lr&&G.lr.length?'<h2>Fragmentos da história ('+G.lr.length+')</h2>'+G.lr.map(x=>'<p><b>'+x[0]+'</b><br><small>'+x[1]+'</small></p>').join(''):'')+'<h2>Histórico</h2>'+G.log.slice(0,30).map(x=>'<p class="mono"><small>'+x+'</small></p>').join('')}
+else if(tab==='mis'){const c=CH[G.ch];h+='<h2>Principal — Cap. '+(G.ch+1)+': '+c[0]+'</h2><p>'+c[2]+'</p><h2>Secundárias</h2><p>'+(G.F.toydone?'✔':G.F.toyq?'◌':'○')+' O urso de Davi — '+(G.F.toydone?'concluída':G.F.toyq?'encontre o urso na praça e entregue a Mara':'fale com Mara, no bairro')+'</p><p>'+(G.F.batq?'✔':'◌')+' Luz de reserva — pilhas encontradas '+(G.q.bat||0)+'/3</p><h2>Passagens secretas</h2>'+PQ()+'<h2>Segredos</h2><p>'+(G.q.sec||0)+'/5 evidências especiais (só visíveis com a lanterna) · Pistas: '+cls()+'/'+OBJ.filter(o=>o.c).length+'</p><h2>Concluídos</h2>'+CH.slice(0,G.ch).map((x,i)=>'<p>✔ '+(i+1)+'. '+x[0]+'</p>').join('')}
+else if(tab==='map'){h+='<div class="ct">'+MO.map(k=>{const m=MAPS[k],v=G.vis[k],lk=m.ex.some(e=>MO.indexOf(e.to)>MO.indexOf(k)&&!exOpen(e)),done=m.ob.filter(o=>!o.sec).every(o=>G.D[o.id]||o.pk||o.rc||o.p==='end');return '<div class="card'+(k===G.m?' cur':'')+(v?'':' lk')+'"><b>'+(v?m.n:'???')+'</b><br><small>'+(k===G.m?'◉ você está aqui':v?(done?'✔ investigada':'visitada'):'desconhecida')+(v&&lk?' · 🔒 saída bloqueada':'')+(v?'<br>fragmentos '+OBJ.filter(o=>o.lr&&o.m===k&&G.D[o.id]).length+'/'+OBJ.filter(o=>o.lr&&o.m===k).length:'')+'</small></div>'}).join('')+'</div><p class="mu">Linha de Santa Aurora: Bairro → Praça → Mercadinho → Escola → Estação → Prefeitura → Subterrâneo.</p>'}
+else if(tab==='cfg'){const R=(k,l)=>'<div class="row"><span>'+l+'</span><input type="range" min="0" max="1" step=".05" value="'+S[k]+'" data-k="'+k+'"></div>',C=(k,l)=>'<label class="row"><span>'+l+'</span><input type="checkbox" data-c="'+k+'" '+(S[k]?'checked':'')+'></label>';h+=R('mv','Volume da música')+R('sv','Volume dos efeitos')+'<div class="row"><span>Sensibilidade do movimento</span><input type="range" min=".6" max="1.5" step=".05" value="'+S.sens+'" data-k="sens"></div>'+C('fx','Reduzir efeitos visuais (chuva, névoa, tremor)')+C('fl','Reduzir flashes')+C('sub','Legendas')+C('tch','Controles de toque')+'<button id="fs">Tela cheia</button>'}
+else{h+='<button id="b1">Continuar</button><button id="b2">Salvar</button><button id="b3">Configurações</button><button id="b4">Menu principal</button>'}
+b.innerHTML=h;b.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{S[i.dataset.k]=+i.value;saveS();A.vol();A.sfx('tick')});b.querySelectorAll('[data-c]').forEach(i=>i.onchange=()=>{S[i.dataset.c]=i.checked?1:0;if(i.dataset.c==='tch')S.tchU=1;saveS();touch();A.sfx('click')});
+const fsb=$('fs');if(fsb)fsb.onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+if(tab==='pau'){$('b1').onclick=closeMenu;$('b2').onclick=()=>{save();menu('pau')};$('b3').onclick=()=>menu('cfg');$('b4').onclick=()=>{save(1);closeMenu();toTitle()}}}
+function closeMenu(){A.sfx('back');$('mn').classList.add('hid');mode='play'}
+/* ===== TÍTULO ===== */
+function toTitle(){mode='title';touch();G=null;$('ti').classList.remove('hid');$('hud').classList.add('hid');$('en').classList.add('hid');tbuild()}
+function tbuild(){const b=$('tb'),c=$('cs');b.innerHTML='';c.innerHTML='';const add=(l,f)=>{const x=document.createElement('button');x.textContent=l;x.onclick=()=>{A.init();A.sfx('click');f()};b.appendChild(x)};
+add('Novo jogo',()=>{start(0)});if(readSave())add('Continuar',()=>{if(load()){$('ti').classList.add('hid');begin()}else sub('Salvamento inválido.')});
+if(S.max>0)add('Capítulos',()=>{c.innerHTML='<p class="mu mono">Capítulos desbloqueados:</p>';for(let i=0;i<=S.max;i++){const x=document.createElement('button');x.textContent=(i+1)+'. '+CH[i][0];x.onclick=()=>start(i);c.appendChild(x)}});
+add('Configurações',()=>{$('ti').classList.add('hid');mode='menu';menu2()});add('Créditos',()=>{c.innerHTML='<p>Remastered 2.0 — jogo, arte procedural, áudio e roteiro criados em HTML5, CSS3 e JavaScript puro. Obrigado por jogar.</p>'})}
+function menu2(){mode='play';menu('cfg');const t=$('mt');t.innerHTML+='<span class="tab" id="bk">← Voltar</span>';$('bk').onclick=()=>{$('mn').classList.add('hid');mode='title';$('ti').classList.remove('hid')};G=G||null}
+function start(n){const sg=!G;fade=0;fadeCb=null;G=newG();for(let i=0;i<n;i++){CH[i][3].forEach(setF)}const IT={safe:['Chave da escola','key','Abre o portão leste do mercadinho.'],card:['Cartão de acesso','key','Libera o elevador.'],lib:['Estudo de caso','doc','Frequência 88.3'],tick:['Mapa dos túneis','doc','Gerador: 2, 4, 1, 3.']};if(n>0){setF('note');setF('csh');setF('board');setF('lib');setF('tick');setF('card');setF('files');setF('sym');for(const k in IT)if(G.F[k])addI(IT[k]);G.ch=n;const c=CH[n];G.m=c[4];}CR={};const m=MAPS[G.m];P.x=n?m.sx*T:G.x;P.y=n?m.sy*T:G.y;enter(G.m,P.x,P.y,1);$('ti').classList.add('hid');begin(n)}
+function begin(n){mode='play';$('hud').classList.remove('hid');$('en').classList.add('hid');touch();if(n===0&&!G.D.intro){G.D.intro=1;cineGo([{t:'23:47. Santa Aurora.',x:25*T,y:11*T,z:1,d:3},{t:'Os semáforos continuam trocando de cor. Ninguém atravessa a rua.',x:12*T,y:9*T,z:1.3},{t:'Todas as televisões estão ligadas. Todos os moradores… dormem.',x:16*T,y:7*T,z:1.5},{t:'Você é Alex. Veio buscar respostas. A cidade tem as suas.',x:P.x,y:P.y,z:1.9}],()=>chapIntro(0))}else if(n>0)chapIntro(n)}
+function touch(){$('tc').classList.toggle('hid',!(S.tch||('ontouchstart' in window)||navigator.maxTouchPoints>0)||mode==='title')}
+/* ===== ENTRADA ===== */
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();A.init();if(e.repeat)return;kd[k]=1;
+if(mode==='cine'){if(k==='escape'){cine.end=1;cine.i=cine.l.length}else if(k==='enter'||k==='e'||k===' ')cineNext();return}
+if(mode==='play'){if(k==='e'||k==='enter'||k===' ')act();else if(k==='f')flt();else if(k==='i'||k==='tab')menu('inv');else if(k==='j')menu('dia');else if(k==='q')menu('mis');else if(k==='m')menu('map');else if(k==='escape')menu('pau')}
+else if(mode==='menu'&&(k==='escape'||k==='i'||k==='j'||k==='m'||k==='tab'))closeMenu();else if(mode==='ui'&&k==='escape'&&!$('pz').classList.contains('hid'))$('px').onclick()});
+addEventListener('keyup',e=>{kd[e.key.toLowerCase()]=0});addEventListener('blur',()=>{kd={};J.x=J.y=0});addEventListener('contextmenu',e=>e.preventDefault());addEventListener('pointerdown',()=>{A.init();if(A.c&&A.c.state==='suspended')A.c.resume()},true);
+cv.addEventListener('pointerdown',()=>{A.init();if(mode==='cine')cineNext()});
+function flt(){if(G.bat<=0){A.sfx('lock');sub('Sem bateria.',1500);return}G.fl=G.fl?0:1;A.sfx('flash')}
+$('tE').onpointerdown=e=>{e.preventDefault();A.init();mode==='cine'?cineNext():act()};$('tF').onpointerdown=e=>{e.preventDefault();flt()};$('tM').onpointerdown=e=>{e.preventDefault();mode==='play'?menu('inv'):closeMenu()};
+$('tR').onpointerdown=e=>{e.preventDefault();A.init();A.sfx('click');tR=!tR;$('tR').style.background=tR?'#26405a':''};
+(()=>{const j=$('joy'),k=$('kn');let on=0;const mv=e=>{const r=j.getBoundingClientRect(),x=(e.clientX-r.left-60)/50,y=(e.clientY-r.top-60)/50,l=Math.hypot(x,y)||1,s=Math.min(1,l);J.x=x/l*s;J.y=y/l*s;k.style.left=40+J.x*40+'px';k.style.top=40+J.y*40+'px'};j.onpointerdown=e=>{on=1;j.setPointerCapture(e.pointerId);mv(e)};j.onpointermove=e=>{if(on)mv(e)};const up=()=>{on=0;J.x=J.y=0;k.style.left='40px';k.style.top='40px'};j.onpointerup=up;j.onpointercancel=up})();
+$('eb').onclick=()=>{A.sfx('click');toTitle()};
+$('psb').onclick=()=>{A.init();if($('hud').classList.contains('hid'))return;if(mode==='play')menu('pau');else if(mode==='menu')closeMenu()};
+$('fsb').onclick=()=>{A.init();A.sfx('click');const d=document,r=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;try{if(on){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const q=(r.requestFullscreen||r.webkitRequestFullscreen).call(r);const lk=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};q&&q.then?q.then(lk).catch(()=>{}):lk()}}catch(e){}};
+/* ===== LOOP ===== */
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;try{if(G||mode==='title'){if(!G)render(t);else{upd(dt);render(t)}}}catch(e){console.error(e)}requestAnimationFrame(loop)}
+sprites();G=newG();enter('s',300,170,1);G.fl=0;BG.s=BG.s||bake('s');G=null;tbuild();touch();requestAnimationFrame(loop);
+})();
+</script></body></html>
