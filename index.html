@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <title>ALCAQUESTGAMES — Biblioteca de jogos</title>
+  <meta name="description" content="Conheça e jogue os títulos da ALCATECH GAMES.">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            space: '#080808',
+            panel: '#151515',
+            silver: '#bdbdbd',
+            graphite: '#242424'
+          },
+          fontFamily: { sans: ['Inter', 'Arial', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+    [v-cloak] { display: none; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #f5f5f5;
+      font-family: Inter, Arial, sans-serif;
+      background-color: #080808;
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(190,190,190,.12), transparent 48%),
+        linear-gradient(30deg, transparent 48%, rgba(255,255,255,.025) 49%, rgba(255,255,255,.025) 51%, transparent 52%),
+        linear-gradient(150deg, transparent 48%, rgba(255,255,255,.02) 49%, rgba(255,255,255,.02) 51%, transparent 52%),
+        linear-gradient(rgba(8,8,8,.94), rgba(8,8,8,.98));
+      background-size: auto, 54px 94px, 54px 94px, auto;
+      background-attachment: fixed;
+    }
+    ::selection { background: #d4d4d4; color: #111; }
+    .glass { background: rgba(20,20,20,.88); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.10); }
+    .hero-glow { background: radial-gradient(ellipse at 50% 30%, rgba(210,210,210,.12), transparent 60%); }
+    .silver-text { background: linear-gradient(100deg,#fff 5%,#aaa 48%,#eee 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .game-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+    .game-card:hover { transform: translateY(-7px); border-color: rgba(220,220,220,.48); box-shadow: 0 20px 48px rgba(0,0,0,.48); }
+    .game-art { transition: transform .4s ease; }
+    .game-card:hover .game-art { transform: scale(1.07); }
+    .silver-button { background: linear-gradient(135deg,#e5e5e5,#929292); color: #111; transition: filter .2s, transform .2s; }
+    .silver-button:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .modal-backdrop { background: rgba(0,0,0,.78); backdrop-filter: blur(8px); }
+    .auth-input { width:100%; border:1px solid rgba(255,255,255,.12); background:rgba(0,0,0,.35); border-radius:.75rem; padding:.85rem 1rem; color:#fff; outline:none; }
+    .auth-input:focus { border-color:rgba(255,255,255,.55); }
+    .auth-input::placeholder { color:#737373; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div id="app" v-cloak>
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-black/75 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-5 lg:px-8 h-[76px] flex items-center justify-between">
+        <a href="#inicio" class="flex items-center gap-3" aria-label="ALCATECH GAMES - início">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-white to-neutral-500 text-black flex items-center justify-center font-black text-lg">A</div>
+          <div>
+            <div class="font-black tracking-[.12em] text-sm sm:text-base">ALCATECHQUEST <span class="text-neutral-400">GAMES</span></div>
+            <div class="text-[9px] tracking-[.28em] text-neutral-500">INDEPENDENT GAME QUESTS</div>
+          </div>
+        </a>
+        <nav class="hidden sm:flex items-center gap-8 text-sm text-neutral-400">
+          
+        </nav>
+        <div class="flex items-center gap-2">
+          <a href="missoes.html" class="rounded-lg border border-white/20 px-3 py-2 text-xs font-bold tracking-wide hover:bg-white hover:text-black transition">MISSÕES</a>
+          <a href="#jogos" class="hidden sm:inline-flex rounded-lg border border-white/20 px-3 py-2 text-xs font-bold tracking-wide hover:bg-white hover:text-black transition">EXPLORAR JOGOS</a>
+          <button v-if="!currentUser" @click="openAuth('signup')" class="rounded-lg silver-button px-3 py-2 text-xs font-black">ENTRAR / CRIAR CONTA</button>
+          <button v-else @click="openAuth('profile')" class="rounded-lg border border-white/25 px-3 py-2 text-xs font-bold text-white hover:bg-white/10 transition">{{ profile?.nome || currentUser.email }} · {{ profile?.coins ?? 0 }} 🪙</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="inicio" class="hero-glow relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-5 lg:px-8 pt-20 sm:pt-28 pb-20 sm:pb-28 text-center">
+          <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.04] px-4 py-2 text-[10px] sm:text-xs tracking-[.22em] text-neutral-300 mb-7">
+            <span class="w-1.5 h-1.5 rounded-full bg-neutral-300"></span> UNIVERSO ALCATECH
+          </div>
+          <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05]">SEU PRÓXIMO JOGO<br><span class="silver-text">COMEÇA AQUI.</span></h1>
+          <p class="max-w-2xl mx-auto mt-7 text-sm sm:text-base leading-7 text-neutral-400">Explore nossa coleção de jogos, escolha seu desafio e entre em ação.</p>
+          <a href="#jogos" class="inline-flex items-center gap-3 mt-9 rounded-xl silver-button px-7 py-4 text-sm font-extrabold">VER JOGOS <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"></div>
+      </section>
+
+      <section id="jogos" class="max-w-7xl mx-auto px-5 lg:px-8 py-16 sm:py-20">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <div class="text-[10px] font-bold tracking-[.3em] text-neutral-500 mb-3">ESCOLHA SUA EXPERIÊNCIA</div>
+            <h2 class="text-3xl sm:text-4xl font-black">Biblioteca de <span class="silver-text">jogos</span></h2>
+            <p class="text-neutral-400 mt-3 text-sm">Quatro experiências. Muitas formas de jogar.</p>
+          </div>
+          <div class="relative w-full md:max-w-xs">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500">⌕</span>
+            <input v-model="search" type="search" placeholder="Pesquisar jogos..." aria-label="Pesquisar jogos"
+              class="w-full rounded-xl bg-neutral-900/90 border border-white/10 py-4 pl-11 pr-4 text-sm text-white outline-none focus:border-neutral-400 transition placeholder:text-neutral-600">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mb-6 text-xs text-neutral-500">
+          <span>{{ filteredGames.length }} {{ filteredGames.length === 1 ? 'jogo encontrado' : 'jogos encontrados' }}</span>
+          <span class="tracking-[.18em]">CATÁLOGO  /  04</span>
+        </div>
+
+        <div v-if="filteredGames.length" class="grid sm:grid-cols-2 xl:grid-cols-4 gap-5 lg:gap-6">
+          <article v-for="game in filteredGames" :key="game.id" class="game-card rounded-2xl overflow-hidden bg-neutral-900/90 border border-white/10">
+            <button @click="openGame(game)" class="block w-full text-left" :aria-label="'Ver detalhes de ' + game.title">
+              <div class="relative h-52 overflow-hidden flex items-center justify-center" :style="{ background: game.gradient }">
+                <div class="absolute inset-0 opacity-[.18]" style="background-image:radial-gradient(white 1px,transparent 1px);background-size:20px 20px;"></div>
+                <div class="game-art relative text-7xl" style="filter:drop-shadow(0 10px 24px rgba(0,0,0,.55))">{{ game.emoji }}</div>
+                <span class="absolute top-4 left-4 rounded-md bg-black/55 backdrop-blur px-3 py-1.5 text-[10px] font-bold tracking-wider text-neutral-200">{{ game.category }}</span>
+                <span class="absolute top-4 right-4 rounded-md border border-white/15 bg-black/45 px-2.5 py-1 text-[9px] font-black tracking-wider text-neutral-200">{{ game.badge }}</span>
+                <div class="absolute bottom-0 inset-x-0 h-20 bg-gradient-to-t from-black/60 to-transparent"></div>
+              </div>
+              <div class="p-5 pb-4">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="text-lg font-extrabold leading-snug text-white">{{ game.title }}</h3>
+                  <span class="shrink-0 text-[10px] text-neutral-600 pt-1">{{ game.version }}</span>
+                </div>
+                <p class="mt-3 min-h-[48px] text-xs leading-6 text-neutral-400">{{ game.description }}</p>
+                <div class="flex flex-wrap gap-2 mt-4">
+                  <span v-for="tag in game.tags" :key="tag" class="rounded-md border border-white/[.07] bg-white/[.04] px-2 py-1 text-[10px] text-neutral-400">{{ tag }}</span>
+                </div>
+              </div>
+            </button>
+            <div class="px-5 pb-5 flex gap-2">
+              <button @click="openGame(game)" class="flex-1 rounded-lg border border-white/10 py-3 text-xs font-bold text-neutral-300 hover:bg-white/10 transition">DETALHES</button>
+              <button @click="playGame(game)" class="flex-1 rounded-lg silver-button py-3 text-xs font-black">▶ JOGAR</button>
+            </div>
+          </article>
+        </div>
+
+        <div v-else class="rounded-2xl border border-dashed border-white/15 bg-white/[.02] py-16 text-center">
+          <div class="text-4xl mb-4">⌕</div>
+          <h3 class="font-bold text-lg">Nenhum jogo encontrado</h3>
+          <p class="mt-2 text-sm text-neutral-500">Tente pesquisar por outro nome.</p>
+          <button @click="search = ''" class="mt-5 text-sm text-neutral-300 underline underline-offset-4">Limpar pesquisa</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-white/10 bg-black/50">
+      <div class="max-w-7xl mx-auto px-5 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-600">
+        <span class="font-bold tracking-[.18em]">ALCATECH GAMES</span>
+        <span>© {{ currentYear }} ALCATECH GAMES. Todos os direitos reservados.</span>
+      </div>
+    </footer>
+
+    <div v-if="selectedGame" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" @click.self="closeGame" @keydown.esc="closeGame">
+      <section class="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#151515] shadow-2xl" role="dialog" aria-modal="true" :aria-label="'Detalhes de ' + selectedGame.title">
+        <div class="relative h-48 flex items-center justify-center overflow-hidden" :style="{ background: selectedGame.gradient }">
+          <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(white 1px,transparent 1px);background-size:20px 20px;"></div>
+          <span class="relative text-7xl">{{ selectedGame.emoji }}</span>
+          <button @click="closeGame" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/50 border border-white/20 text-white hover:bg-white hover:text-black transition" aria-label="Fechar">✕</button>
+        </div>
+        <div class="p-6 sm:p-8">
+          <div class="text-[10px] tracking-[.22em] text-neutral-500 font-bold">{{ selectedGame.category }} · {{ selectedGame.version }}</div>
+          <h2 class="mt-2 text-2xl font-black">{{ selectedGame.title }}</h2>
+          <p class="mt-4 text-sm leading-7 text-neutral-400">{{ selectedGame.longDescription }}</p>
+          <div class="grid grid-cols-2 gap-3 mt-6">
+            <div class="rounded-xl border border-white/10 bg-black/20 p-4"><div class="text-[9px] tracking-widest text-neutral-600">DESENVOLVEDOR</div><div class="mt-2 text-xs font-semibold text-neutral-300">{{ selectedGame.developer }}</div></div>
+            <div class="rounded-xl border border-white/10 bg-black/20 p-4"><div class="text-[9px] tracking-widest text-neutral-600">PLATAFORMA</div><div class="mt-2 text-xs font-semibold text-neutral-300">{{ selectedGame.platform }}</div></div>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-5"><span v-for="tag in selectedGame.tags" :key="tag" class="rounded-md bg-white/[.06] px-3 py-1.5 text-[10px] text-neutral-400">{{ tag }}</span></div>
+          <button @click="playGame(selectedGame)" class="w-full mt-7 rounded-xl silver-button py-4 text-sm font-black">▶ JOGAR AGORA</button>
+        </div>
+      </section>
+    </div>
+
+    <div v-if="authOpen" class="fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4" @click.self="closeAuth">
+      <section class="w-full max-w-md rounded-2xl border border-white/15 bg-[#151515] p-6 sm:p-8 shadow-2xl" role="dialog" aria-modal="true" aria-label="Conta do jogador">
+        <div class="flex items-start justify-between gap-4 mb-6">
+          <div>
+            <div class="text-[10px] tracking-[.25em] text-neutral-500 font-bold">ALCATECH GAMES</div>
+            <h2 class="mt-2 text-2xl font-black">{{ authTitle }}</h2>
+            <p class="mt-2 text-xs leading-5 text-neutral-400">Crie sua conta para ter um perfil de jogador.</p>
+          </div>
+          <button @click="closeAuth" class="w-9 h-9 rounded-full border border-white/15 text-white hover:bg-white hover:text-black" aria-label="Fechar">✕</button>
+        </div>
+
+        <div v-if="authMode === 'profile' && currentUser" class="space-y-4">
+          <div class="rounded-xl border border-white/10 bg-black/25 p-4">
+            <div class="text-xs text-neutral-400">{{ currentUser.email }}</div>
+            <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div><div class="text-xl font-black">{{ profile?.coins ?? 0 }}</div><div class="text-[9px] text-neutral-500">COINS</div></div>
+              <div><div class="text-xl font-black">{{ profile?.xp ?? 0 }}</div><div class="text-[9px] text-neutral-500">XP</div></div>
+              <div><div class="text-xl font-black">{{ profile?.nivel ?? 1 }}</div><div class="text-[9px] text-neutral-500">NÍVEL</div></div>
+            </div>
+          </div>
+          <p v-if="authMessage" class="rounded-lg border border-white/10 bg-white/[.04] p-3 text-xs leading-5 text-neutral-300">{{ authMessage }}</p>
+          <button @click="setAuthMode('newpassword')" :disabled="authBusy" class="w-full rounded-xl border border-white/20 py-3 text-sm font-bold hover:bg-white/10 disabled:opacity-50">ALTERAR SENHA</button>
+          <button @click="signOut" :disabled="authBusy" class="w-full rounded-xl border border-white/20 py-3 text-sm font-bold hover:bg-white/10 disabled:opacity-50">{{ authBusy ? 'AGUARDE...' : 'SAIR DA CONTA' }}</button>
+        </div>
+
+        <form v-else @submit.prevent="submitAuth" class="space-y-3">
+          <input v-if="authMode === 'signup'" v-model.trim="authName" class="auth-input" type="text" autocomplete="name" placeholder="Seu nome" required maxlength="60">
+          <input v-if="authMode !== 'newpassword'" v-model.trim="authEmail" class="auth-input" type="email" autocomplete="email" placeholder="E-mail" required>
+          <input v-if="authMode === 'signup' || authMode === 'login'" v-model="authPassword" class="auth-input" type="password" :autocomplete="authMode === 'signup' ? 'new-password' : 'current-password'" placeholder="Senha (mínimo 6 caracteres)" minlength="6" required>
+          <input v-if="authMode === 'newpassword'" v-model="authPassword" class="auth-input" type="password" autocomplete="new-password" placeholder="Nova senha (mínimo 6 caracteres)" minlength="6" required>
+          <input v-if="authMode === 'newpassword'" v-model="authPasswordConfirm" class="auth-input" type="password" autocomplete="new-password" placeholder="Confirme a nova senha" minlength="6" required>
+          <button type="submit" :disabled="authBusy" class="w-full rounded-xl silver-button py-3.5 text-sm font-black disabled:opacity-50">{{ authBusy ? 'AGUARDE...' : authSubmitLabel }}</button>
+          <p v-if="authMessage" class="rounded-lg border border-white/10 bg-white/[.04] p-3 text-xs leading-5 text-neutral-300">{{ authMessage }}</p>
+          <div v-if="authMode === 'login'" class="flex flex-wrap justify-between gap-3 text-xs">
+            <button type="button" @click="setAuthMode('signup')" class="text-neutral-300 underline underline-offset-4">Criar conta</button>
+            <button type="button" @click="setAuthMode('recovery')" class="text-neutral-400 underline underline-offset-4">Esqueci minha senha</button>
+          </div>
+          <div v-else-if="authMode === 'signup'" class="text-center text-xs text-neutral-400">Já tem conta? <button type="button" @click="setAuthMode('login')" class="text-white underline underline-offset-4">Entrar</button></div>
+          <div v-else-if="authMode === 'recovery'" class="text-center text-xs"><button type="button" @click="setAuthMode('login')" class="text-neutral-300 underline underline-offset-4">Voltar para entrar</button></div>
+          <div v-else-if="authMode === 'newpassword'" class="text-center text-xs"><button type="button" @click="authMode = 'profile'; authMessage = ''; authPassword = ''; authPasswordConfirm = ''" class="text-neutral-300 underline underline-offset-4">Voltar para meu perfil</button></div>
+        </form>
+      </section>
+    </div>
+
+    <div v-if="notice" class="fixed bottom-5 right-5 z-[60] max-w-sm rounded-xl border border-white/15 bg-neutral-900 p-5 shadow-2xl">
+      <div class="font-bold text-sm">{{ notice.title }}</div>
+      <p class="mt-2 text-xs leading-5 text-neutral-400">{{ notice.message }}</p>
+      <button @click="notice = null" class="mt-3 text-xs font-bold text-neutral-200 underline underline-offset-4">FECHAR</button>
+    </div>
+  </div>
+
+  <script>
+    // COLE AQUI os dados públicos do seu projeto Supabase (Project URL e anon/public key).
+    // Nunca use a chave service_role neste arquivo.
+    const SUPABASE_URL = 'https://qriiclmxefdsbucijgwj.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_OWJxWRtGm5bNJFtHoWiHSQ_KRCj42XQ';
+    const supabaseReady = window.supabase && SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('COLE_AQUI') && !SUPABASE_ANON_KEY.includes('COLE_AQUI');
+    const supabaseClient = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const { createApp } = Vue;
+    createApp({
+      data() {
+        return {
+          currentYear: new Date().getFullYear(),
+          search: '',
+          selectedGame: null,
+          notice: null,
+          supabaseClient,
+          currentUser: null,
+          profile: null,
+          authOpen: false,
+          authMode: 'signup',
+          authName: '',
+          authEmail: '',
+          authPassword: '',
+          authPasswordConfirm: '',
+          authMessage: '',
+          authBusy: false,
+          authSubscription: null,
+          games: [
+            {
+              id: 7,
+              title: 'Ultimate Football 3D',
+              category: 'Esportes',
+              emoji: '⚽',
+              badge: 'NOVO',
+              version: 'v1.0.0',
+              platform: 'Navegador / PC / Celular',
+              developer: 'Davi Lanes Lima',
+              description: 'Entre em campo e dispute partidas de futebol em 3D.',
+              longDescription: 'Assuma o controle em partidas de futebol 3D. Jogue diretamente no navegador, no computador ou no celular.',
+              tags: ['Futebol', '3D', 'Esportes'],
+              gradient: 'linear-gradient(135deg,#343434,#777,#171717)',
+              playUrl: 'Jogos/UltimateFootball.html'
+            },
+            {
+              id: 10,
+              title: 'MineBlock',
+              category: 'Aventura / Sandbox',
+              emoji: '⛏️',
+              badge: 'NOVO',
+              version: 'v1.0.0',
+              platform: 'Navegador / PC / Celular',
+              developer: 'Davi Lanes Lima',
+              description: 'Explore um mundo infinito, construa, crafte e sobreviva.',
+              longDescription: 'Explore um mundo infinito com biomas, ciclo de dia e noite, chuva e criaturas. Colete recursos, construa estruturas, use o inventário e crie armas para sobreviver nos modos clássico e criativo.',
+              tags: ['Sandbox', 'Construção', 'Mundo aberto', 'Sobrevivência'],
+              gradient: 'linear-gradient(135deg,#343b35,#777d78,#171a18)',
+              playUrl: 'Jogos/MINEBLOCK.html'
+            },
+            {
+              id: 11,
+              title: 'Turbo Soccer League',
+              category: 'Esportes',
+              emoji: '🏎️',
+              badge: 'ATUALIZADO',
+              version: 'v1.1.0',
+              platform: 'Navegador / PC / Celular',
+              developer: 'Davi Lanes Lima',
+              description: 'Entre em partidas de futebol arcade com carros turbinados.',
+              longDescription: 'Controle seu carro e leve a bola até o gol adversário em partidas de futebol arcade. Escolha arenas, use turbo, desbloqueie itens na loja e jogue também no celular.',
+              tags: ['Futebol', 'Carros', 'Turbo', 'Arenas'],
+              gradient: 'linear-gradient(135deg,#252525,#666,#171717)',
+              playUrl: 'Jogos/TurboSoccerLeague.html'
+            },
+            {
+              id: 8,
+              title: "A Cidade que Dorme",
+              category: 'Puzzle',
+              emoji: '🕵️',
+              badge: 'NOVO',
+              version: 'v1.0.0',
+              platform: 'Navegador / PC / Celular',
+              developer: 'Davi Lanes Lima',
+              description: 'Neste jogo, cada enigma é um novo desafio e cada decisão pode mudar seu destino.',
+              longDescription: 'Resolva puzzles, descubra segredos e encontre a saída enquanto a tensão aumenta a cada instante. Será que você consegue manter a calma e desvendar todos os mistérios?',
+              tags: ['Puzzle', 'Terror', 'Tensão', 'Aventura'],
+              gradient: 'linear-gradient(135deg,#252525,#777,#202020)',
+              playUrl: "Jogos/ACidadequeDormeRemastered.html"
+            }
+          ]
+        };
+      },
+      computed: {
+        filteredGames() {
+          const term = this.search.trim().toLocaleLowerCase('pt-BR');
+          if (!term) return this.games;
+          return this.games.filter(game => [game.title, game.description, game.category, ...game.tags].join(' ').toLocaleLowerCase('pt-BR').includes(term));
+        },
+        authTitle() {
+          return ({ signup: 'Criar conta', login: 'Entrar', recovery: 'Recuperar senha', newpassword: 'Definir nova senha', profile: 'Meu perfil' })[this.authMode] || 'Minha conta';
+        },
+        authSubmitLabel() {
+          return ({ signup: 'CRIAR MINHA CONTA', login: 'ENTRAR', recovery: 'ENVIAR LINK DE RECUPERAÇÃO', newpassword: 'SALVAR NOVA SENHA' })[this.authMode] || 'CONTINUAR';
+        }
+      },
+      async mounted() {
+        await this.initAuth();
+      },
+      methods: {
+        async initAuth() {
+          if (!this.supabaseClient) return;
+          const { data, error } = await this.supabaseClient.auth.getSession();
+          if (error) console.error('Erro ao recuperar sessão:', error.message);
+          this.currentUser = data?.session?.user || null;
+          if (this.currentUser) await this.loadProfile();
+          const { data: listener } = this.supabaseClient.auth.onAuthStateChange(async (event, session) => {
+            this.currentUser = session?.user || null;
+            if (this.currentUser) {
+              if (event === 'PASSWORD_RECOVERY') {
+                this.authMode = 'newpassword';
+                this.authOpen = true;
+                this.authPassword = '';
+                this.authPasswordConfirm = '';
+                this.authMessage = 'Digite e confirme sua nova senha.';
+              }
+              setTimeout(() => this.loadProfile(), 0);
+            } else {
+              this.profile = null;
+            }
+          });
+          this.authSubscription = listener?.subscription;
+        },
+        async loadProfile() {
+          if (!this.supabaseClient || !this.currentUser) return;
+          const { data, error } = await this.supabaseClient
+            .from('perfis').select('id,nome,coins,xp,nivel').eq('id', this.currentUser.id).maybeSingle();
+          if (error) {
+            console.error('Erro ao carregar perfil:', error.message);
+            this.profile = null;
+          } else {
+            this.profile = data;
+          }
+        },
+        openAuth(mode = 'login') {
+          this.authMode = mode;
+          this.authMessage = '';
+          this.authPassword = '';
+          this.authPasswordConfirm = '';
+          this.authOpen = true;
+        },
+        closeAuth() { this.authOpen = false; this.authMessage = ''; },
+        setAuthMode(mode) {
+          this.authMode = mode;
+          this.authMessage = '';
+          this.authPassword = '';
+          this.authPasswordConfirm = '';
+        },
+        async submitAuth() {
+          if (!this.supabaseClient) {
+            this.authMessage = 'Antes de usar o cadastro, precisamos inserir a Project URL e a anon/public key do Supabase neste arquivo.';
+            return;
+          }
+          this.authBusy = true;
+          this.authMessage = '';
+          try {
+            if (this.authMode === 'signup') {
+              const { data, error } = await this.supabaseClient.auth.signUp({
+                email: this.authEmail,
+                password: this.authPassword,
+                options: { data: { nome: this.authName }, emailRedirectTo: window.location.origin + window.location.pathname }
+              });
+              if (error) throw error;
+              if (data.session) {
+                this.currentUser = data.user;
+                await this.loadProfile();
+                this.authMode = 'profile';
+                this.authMessage = 'Conta criada com sucesso! Seu perfil foi criado automaticamente.';
+              } else {
+                this.authMessage = 'Cadastro iniciado! Confira seu e-mail e confirme a conta. Depois volte ao site e entre com seu e-mail e senha.';
+                this.authMode = 'login';
+              }
+            } else if (this.authMode === 'login') {
+              const { data, error } = await this.supabaseClient.auth.signInWithPassword({ email: this.authEmail, password: this.authPassword });
+              if (error) throw error;
+              this.currentUser = data.user;
+              await this.loadProfile();
+              this.authMode = 'profile';
+              this.authMessage = 'Login realizado com sucesso!';
+            } else if (this.authMode === 'recovery') {
+              const { error } = await this.supabaseClient.auth.resetPasswordForEmail(this.authEmail, { redirectTo: window.location.origin + window.location.pathname });
+              if (error) throw error;
+              this.authMessage = 'Enviamos um link de recuperação para seu e-mail, se ele estiver cadastrado.';
+            } else if (this.authMode === 'newpassword') {
+              if (this.authPassword.length < 6) throw new Error('A senha precisa ter pelo menos 6 caracteres.');
+              if (this.authPassword !== this.authPasswordConfirm) throw new Error('As senhas não coincidem. Confira os dois campos.');
+              const { error } = await this.supabaseClient.auth.updateUser({ password: this.authPassword });
+              if (error) throw error;
+              this.authMessage = 'Senha atualizada com sucesso!';
+              this.authMode = 'profile';
+              this.authPassword = '';
+              this.authPasswordConfirm = '';
+            }
+          } catch (error) {
+            this.authMessage = error?.message || 'Não foi possível concluir. Tente novamente.';
+          } finally {
+            this.authBusy = false;
+          }
+        },
+        async signOut() {
+          if (!this.supabaseClient) return;
+          this.authBusy = true;
+          const { error } = await this.supabaseClient.auth.signOut();
+          this.authBusy = false;
+          if (error) { this.authMessage = error.message; return; }
+          this.currentUser = null;
+          this.profile = null;
+          this.authMode = 'login';
+          this.authMessage = 'Você saiu da sua conta.';
+        },
+        openGame(game) { this.selectedGame = game; },
+        closeGame() { this.selectedGame = null; },
+        playGame(game) {
+          if (!game || !game.playUrl) {
+            this.notice = { title: 'Jogo indisponível', message: 'O endereço deste jogo ainda não foi configurado.' };
+            return;
+          }
+          window.open(game.playUrl, '_blank', 'noopener,noreferrer');
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
